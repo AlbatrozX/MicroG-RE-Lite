@@ -11,7 +11,7 @@ not be redistributed by this fork; CI must exclude it and accept the
 resulting PoToken limitation, or use the official signed MicroG instead.
 """
 import os, pathlib, sys
-LITE_VERSION=os.environ.get("LITE_VERSION","8.4")
+LITE_VERSION=os.environ.get("LITE_VERSION","8.5")
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 
@@ -144,9 +144,8 @@ patch(
     ".setMessage(activity.getString(R.string.update_up_to_date_message, update.version))",
     f""".setMessage(
                 "Dernière version : MicroG RE Lite v" + update.version + ", basée sur MicroG RE officielle v" + update.baseVersion +
-                    "\\nTa version : MicroG RE Lite {LITE_VERSION}, basée sur MicroG RE officielle v" + BuildConfig.VERSION_NAME +
-                    "\\nAucune mise à jour Lite plus récente. " +
-                    "Quand une nouvelle MicroG RE officielle stable sortira, les patchs Lite seront réappliqués, signés et publiés automatiquement."
+                    "\\n\\nAucune mise à jour Lite plus récente." +
+                    "\\n\\nNOTE : Quand une nouvelle MicroG RE officielle stable sortira, les patchs Lite seront réappliqués, signés et publiés automatiquement."
             )""",
 )
 patch(
@@ -234,4 +233,103 @@ if m:
     print("Lite versionCode offset", offset)
 else:
     print("SKIP versionCode anchor missing")
+
+# 9. Lite 8.5 (Lucas screenshots 25 Dec 2026):
+# - App settings: remove Noir pur / Effet de flou rows, both forced ON;
+#   Langue alone in General with full rounded single layout.
+# - App-info: hide Ouvrir (INFO alias disabled + LauncherEntries never
+#   re-enables it), keep Configurer (APPLICATION_PREFERENCES), Désinstaller
+#   and Forcer l'arrêt are system buttons.
+# - Morphe Manager Extended association: if a sub-setting was opened from
+#   Morphe Manager Extended (DUO_RETURN extra), Back/top arrow on the entry
+#   destination returns straight to Morphe and closes Lite; deeper pages go
+#   back normally until the entry. Opened standalone, Lite stays autonomous.
+import re as _re2
+_prefs = root / "play-services-core/src/main/res/xml/preferences_app_settings.xml"
+_t = _prefs.read_text()
+_t = _t.replace('android:layout="@layout/preference_material_top"','android:layout="@layout/preference_material_single"',1)
+for _key in ("pref_pure_black","pref_blur_effect","pref_hide_launcher_icon"):
+    _t = _re2.sub(r'\s*<SwitchPreferenceCompat[^>]*android:key="'+_key+r'"[^>]*/>', '', _t, flags=_re2.S)
+_prefs.write_text(_t); print("Lite 8.5 app settings: Langue single rounded, Noir pur/Flou/icon rows removed")
+patch("play-services-core/src/main/kotlin/org/microg/gms/ui/ThemeOption.kt",
+      "fun getEnabled(context: Context): Set<ThemeOption> = try {",
+      "fun getEnabled(context: Context): Set<ThemeOption> = entries.toSet() // Lite: Noir pur + Effet de flou always ON, rows removed\n        @Suppress(\"UNREACHABLE_CODE\") try {")
+patch(manifest,
+      'android:name="org.microg.gms.ui.SettingsActivityInfo"\n            android:enabled="${infoEntryEnabled}"',
+      'android:name="org.microg.gms.ui.SettingsActivityInfo"\n            android:enabled="false"')
+patch("play-services-core/src/main/kotlin/org/microg/gms/ui/LauncherEntries.kt",
+      "setEnabled(context, INFO, hidden)",
+      "setEnabled(context, INFO, false) // Lite: no Ouvrir in app-info, Configurer only")
+patch("play-services-core/src/main/kotlin/org/microg/gms/ui/LauncherEntries.kt",
+      "if (isEnabled(context, INFO) != hidden) setEnabled(context, INFO, hidden)",
+      "if (isEnabled(context, INFO)) setEnabled(context, INFO, false) // Lite: Ouvrir stays hidden")
+_main = root / "play-services-core/src/main/java/org/microg/gms/ui/MainSettingsActivity.java"
+_ms = _main.read_text()
+if "morpheEntryDestinationId" not in _ms:
+    _ms = _ms.replace("import androidx.appcompat.widget.Toolbar;",
+                      "import androidx.activity.OnBackPressedCallback;\nimport androidx.appcompat.widget.Toolbar;",1)
+    _anchor = "    private AppBarConfiguration appBarConfiguration;"
+    assert _anchor in _ms
+    _ms = _ms.replace(_anchor, _anchor + """
+    // Lite: opened from Morphe Manager Extended -> Back returns straight there.
+    private int morpheEntryDestinationId = 0;
+    private boolean morpheReturning = false;
+    private boolean morpheCallbackRegistered = false;
+    private boolean morpheReturnMode() {
+        return getIntent().getBooleanExtra("com.albatrozx.morpheextendedduo.DUO_RETURN", false);
+    }
+    private void returnToMorphe() {
+        if (morpheReturning) return;
+        morpheReturning = true;
+        Intent launch = getPackageManager().getLaunchIntentForPackage("com.albatrozx.morpheextendedduo");
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            launch.putExtra("com.albatrozx.morpheextendedduo.DUO_TAB", "microg");
+            startActivity(launch);
+        }
+        finishAndRemoveTask();
+    }
+    private void setupMorpheReturn() {
+        if (!morpheReturnMode()) return;
+        morpheReturning = false;
+        morpheEntryDestinationId = getNavController().getCurrentDestination() != null
+                ? getNavController().getCurrentDestination().getId() : 0;
+        if (morpheEntryDestinationId == getNavController().getGraph().getStartDestinationId()) { returnToMorphe(); return; }
+        if (!morpheCallbackRegistered) {
+            morpheCallbackRegistered = true;
+            getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+                @Override public void handleOnBackPressed() { handleMorpheBack(); }
+            });
+            getNavController().addOnDestinationChangedListener((controller, destination, arguments) -> {
+                if (morpheReturnMode() && destination.getId() == controller.getGraph().getStartDestinationId()) {
+                    getWindow().getDecorView().post(this::returnToMorphe);
+                }
+            });
+        }
+    }
+    private boolean handleMorpheBack() {
+        if (!morpheReturnMode()) return false;
+        NavController nav = getNavController();
+        int current = nav.getCurrentDestination() != null ? nav.getCurrentDestination().getId() : 0;
+        if (current == morpheEntryDestinationId || current == nav.getGraph().getStartDestinationId()) {
+            returnToMorphe(); return true;
+        }
+        if (!nav.navigateUp()) returnToMorphe();
+        return true;
+    }
+""",1)
+    _a2 = "        showDialogIfNeeded();\n        LauncherEntries.sync(this);"
+    assert _a2 in _ms
+    _ms = _ms.replace(_a2, _a2 + "\n        setupMorpheReturn();",1)
+    _old_up = """    public boolean onSupportNavigateUp() {
+        return NavigationUI.navigateUp(getNavController(), appBarConfiguration) || super.onSupportNavigateUp();
+    }"""
+    assert _old_up in _ms
+    _ms = _ms.replace(_old_up, """    public boolean onSupportNavigateUp() {
+        if (morpheReturnMode()) return handleMorpheBack();
+        return NavigationUI.navigateUp(getNavController(), appBarConfiguration) || super.onSupportNavigateUp();
+    }""",1)
+    _main.write_text(_ms); print("Lite 8.5 Morphe return gateway added")
+print("Lite 8.5 patch done")
+
 print("Lite public patch done, version", LITE_VERSION)
