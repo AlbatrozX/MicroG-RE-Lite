@@ -251,9 +251,10 @@ _t = _t.replace('android:layout="@layout/preference_material_top"','android:layo
 for _key in ("pref_pure_black","pref_blur_effect","pref_hide_launcher_icon"):
     _t = _re2.sub(r'\s*<SwitchPreferenceCompat[^>]*android:key="'+_key+r'"[^>]*/>', '', _t, flags=_re2.S)
 _prefs.write_text(_t); print("Lite 8.5 app settings: Langue single rounded, Noir pur/Flou/icon rows removed")
-patch("play-services-core/src/main/kotlin/org/microg/gms/ui/ThemeOption.kt",
-      "fun getEnabled(context: Context): Set<ThemeOption> = try {",
-      "fun getEnabled(context: Context): Set<ThemeOption> = entries.toSet() // Lite: Noir pur + Effet de flou always ON, rows removed\n        @Suppress(\"UNREACHABLE_CODE\") try {")
+_theme = root / "play-services-core/src/main/kotlin/org/microg/gms/ui/ThemeOption.kt"
+_tt = _theme.read_text()
+_tt = _re2.sub(r"fun getEnabled\(context: Context\): Set<ThemeOption> = try \{.*?\n        \}", "fun getEnabled(context: Context): Set<ThemeOption> = entries.toSet() // Lite: Noir pur + Effet de flou always ON, rows removed", _tt, flags=_re2.S)
+_theme.write_text(_tt); print("Lite ThemeOption forced ON")
 patch(manifest,
       'android:name="org.microg.gms.ui.SettingsActivityInfo"\n            android:enabled="${infoEntryEnabled}"',
       'android:name="org.microg.gms.ui.SettingsActivityInfo"\n            android:enabled="false"')
