@@ -50,7 +50,7 @@ Le reste suit MicroG RE : même package `app.morphe.android.gms`, mêmes service
 ## Installation
 
 1. Téléchargez l'APK `MicroG-RE-Lite-8.3.apk` depuis la [dernière release](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest). Téléchargez-la **uniquement** depuis ce dépôt.
-2. Vérifiez son empreinte SHA-256 avec le fichier `SHA256SUMS` publié dans la release.
+2. Vérifiez son empreinte SHA-256 avec le fichier `SHA256SUMS.txt` publié dans la release.
 3. Installez l'APK (Android demandera d'autoriser l'installation depuis votre navigateur ou votre gestionnaire de fichiers).
 4. L'application est **invisible (noicon)** : aucune icône au lanceur, c'est normal. On y accède par les réglages de l'application patchée qui l'utilise, ou via **Paramètres → Applications → MicroG-RE-Lite**.
 5. Connectez votre compte Google dans MicroG si l'application patchée le demande, comme avec MicroG RE officielle.
@@ -145,7 +145,7 @@ Everything else follows MicroG RE: same `app.morphe.android.gms` package, same s
 ## Installation
 
 1. Download `MicroG-RE-Lite-8.3.apk` from the [latest release](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest). Download it **only** from this repository.
-2. Check its SHA-256 fingerprint against the `SHA256SUMS` file published in the release.
+2. Check its SHA-256 fingerprint against the `SHA256SUMS.txt` file published in the release.
 3. Install the APK (Android will ask you to allow installs from your browser or file manager).
 4. The app is **invisible (noicon)**: no launcher icon, that is expected. Reach it from the patched app that uses it, or via **Settings → Apps → MicroG-RE-Lite**.
 5. Sign in to your Google account in MicroG if the patched app asks for it, just like with official MicroG RE.
