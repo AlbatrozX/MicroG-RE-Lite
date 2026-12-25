@@ -214,5 +214,5 @@ jobs:
           git add lite-release.json VERSION SHA256SUMS.txt
           if ! git diff --cached --quiet; then
             git commit -m "MicroG RE Lite $LITE_VERSION based on official MicroG RE v$BASE [skip ci]"
-            git push
+            git push origin HEAD:main
           fi
