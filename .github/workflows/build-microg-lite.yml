@@ -1,0 +1,218 @@
+name: Build MicroG RE Lite
+on:
+  workflow_dispatch:
+    inputs:
+      lite_version:
+        description: "Lite version (empty = auto)"
+        required: false
+        type: string
+  schedule:
+    # Daily: if a new stable official MicroG RE exists, reapply Lite patches,
+    # sign and publish automatically.
+    - cron: "17 5 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "patch-microg-lite.py"
+      - ".github/workflows/build-microg-lite.yml"
+      - "VERSION"
+concurrency:
+  group: microg-re-lite
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      upstream: ${{ steps.plan.outputs.upstream }}
+      lite_version: ${{ steps.plan.outputs.lite_version }}
+      build_needed: ${{ steps.plan.outputs.build_needed }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_VERSION: ${{ inputs.lite_version }}
+        run: |
+          UPSTREAM=$(gh api "repos/MorpheApp/MicroG-RE/releases/latest" --jq ".tag_name")
+          BASE=${UPSTREAM#v}
+          CURRENT=$(cat VERSION)
+          JSON_BASE=$(python3 -c "import json;print(json.load(open('lite-release.json')).get('base_version',''))")
+          if [ -n "$INPUT_VERSION" ]; then
+            LITE="$INPUT_VERSION"
+          elif [ "$BASE" != "$JSON_BASE" ] && [ -n "$JSON_BASE" ]; then
+            LITE=$(python3 -c "v='$CURRENT'.split('.');print(v[0]+'.'+str(int(v[1])+1))")
+          else
+            LITE="$CURRENT"
+          fi
+          NEEDED=true
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$BASE" = "$JSON_BASE" ]; then
+            NEEDED=false
+          fi
+          if gh release view "lite-v$LITE" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ "$BASE" = "$JSON_BASE" ] && [ "${{ github.event_name }}" = "schedule" ]; then
+            NEEDED=false
+          fi
+          echo "upstream=$UPSTREAM" >> "$GITHUB_OUTPUT"
+          echo "lite_version=$LITE" >> "$GITHUB_OUTPUT"
+          echo "build_needed=$NEEDED" >> "$GITHUB_OUTPUT"
+          echo "MicroG RE Lite $LITE based on official MicroG RE $UPSTREAM, build_needed=$NEEDED"
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.build_needed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone upstream latest stable official
+        run: git clone --filter=blob:none --branch "${{ needs.prepare.outputs.upstream }}" https://github.com/MorpheApp/MicroG-RE.git upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: microg-re-lite-${{ needs.prepare.outputs.upstream }}-${{ hashFiles('patch-microg-lite.py') }}-${{ github.run_id }}
+          restore-keys: |
+            microg-re-lite-${{ needs.prepare.outputs.upstream }}-
+            microg-re-lite-
+      - name: Apply Lite patches
+        env:
+          LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
+        run: |
+          python3 patch-microg-lite.py upstream | tee patch.log
+          ! grep -q "^SKIP" patch.log
+          grep -q "Lite: no Huawei button" upstream/play-services-core/src/main/java/org/microg/gms/auth/login/AssistantActivity.java
+          grep -q "Lite: HMS Maps not compiled" upstream/play-services-core/build.gradle
+          ! grep -q "implementation project(':play-services-maps-core-hms')" upstream/play-services-core/build.gradle
+          ! grep -q 'action android:name="android.intent.action.APPLICATION_PREFERENCES"' upstream/play-services-core/src/main/AndroidManifest.xml
+          grep -q '>MicroG RE Lite</string>' upstream/play-services-core/src/main/res/values/strings.xml
+          grep -q 'Lite: stable official releases only, no prerelease option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
+          grep -q 'raw.githubusercontent.com/AlbatrozX/MicroG-RE-Lite/main/lite-release.json' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
+          test -z "$(find upstream -name libpot.so)"
+          ! grep -R -q 'microg_token\|X-Morphe-Key\|loadLibrary("pot")' upstream/play-services-core/src/main --include='*.kt'
+      - name: Compile MicroG RE Lite noicon arm64
+        working-directory: upstream
+        env:
+          GRADLE_MICROG_VERSION_WITHOUT_GIT: "1"
+        run: ./gradlew --no-daemon --max-workers=2 --build-cache :play-services-core:assembleDefaultRelease -PnoIcon=true -Pabi=arm64-v8a --console=plain
+      - name: Collect unsigned APK
+        run: |
+          APK=$(find upstream/play-services-core/build/outputs -name '*.apk' | head -1)
+          cp "$APK" "MicroG-RE-Lite-${{ needs.prepare.outputs.lite_version }}-unsigned.apk"
+          python3 - <<'PY'
+          import zipfile, glob
+          apk = glob.glob("MicroG-RE-Lite-*-unsigned.apk")[0]
+          names = zipfile.ZipFile(apk).namelist()
+          libs = [n for n in names if n.startswith("lib/")]
+          print("libs:", libs)
+          assert not any("libpot" in n for n in libs), "closed libpot present"
+          assert not any("hms" in n.lower() for n in libs), "HMS native lib present"
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: microg-re-lite-unsigned
+          path: MicroG-RE-Lite-*-unsigned.apk
+          retention-days: 3
+  sign-release:
+    needs: [prepare, build]
+    if: needs.prepare.outputs.build_needed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: microg-re-lite-unsigned
+      - name: Sign with the stable Lite key (environment secrets only)
+        env:
+          LITE_KEYSTORE_BASE64: ${{ secrets.LITE_KEYSTORE_BASE64 }}
+          LITE_KEYSTORE_PASSWORD: ${{ secrets.LITE_KEYSTORE_PASSWORD }}
+          LITE_KEY_PASSWORD: ${{ secrets.LITE_KEY_PASSWORD }}
+          LITE_KEY_ALIAS: ${{ secrets.LITE_KEY_ALIAS }}
+          LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
+        run: |
+          test -n "$LITE_KEYSTORE_BASE64" && test -n "$LITE_KEYSTORE_PASSWORD" && test -n "$LITE_KEY_ALIAS"
+          umask 077
+          printf '%s' "$LITE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/lite.keystore"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" sign --ks "$RUNNER_TEMP/lite.keystore" \
+            --ks-key-alias "$LITE_KEY_ALIAS" \
+            --ks-pass env:LITE_KEYSTORE_PASSWORD --key-pass env:LITE_KEY_PASSWORD \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out "MicroG-RE-Lite-$LITE_VERSION.apk" "MicroG-RE-Lite-$LITE_VERSION-unsigned.apk"
+          rm -f "$RUNNER_TEMP/lite.keystore" "MicroG-RE-Lite-$LITE_VERSION-unsigned.apk"
+          "$APKSIGNER" verify --verbose --print-certs "MicroG-RE-Lite-$LITE_VERSION.apk" | tee verify.txt
+          grep -qi "9421d43c" verify.txt
+          sha256sum "MicroG-RE-Lite-$LITE_VERSION.apk" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish release and update feed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+        run: |
+          BASE=${UPSTREAM#v}
+          APK="MicroG-RE-Lite-$LITE_VERSION.apk"
+          SIZE=$(stat -c%s "$APK")
+          SHA=$(cut -d' ' -f1 SHA256SUMS.txt)
+          cat > notes.md <<EOF
+          # Français
+
+          MicroG RE Lite $LITE_VERSION, basée sur MicroG RE officielle v$BASE.
+
+          - Bouton Huawei retiré, HMS Maps non compilé.
+          - Service invisible, sans icône, arm64.
+          - Mise à jour intégrée : télécharge l'APK Lite signée depuis GitHub et l'installe par-dessus.
+          - \`libpot.so\` fermé et API PoToken Morphe retirés, non redistribuables par un fork.
+          - Signature différente de l'officiel Morphe : les applications patchées officielles peuvent dire MicroG non recommandé.
+          - SHA-256 : \`$SHA\`
+
+          Préparé avec l'aide d'une IA et testé par moi-même.
+
+          # English
+
+          MicroG RE Lite $LITE_VERSION, based on official MicroG RE v$BASE.
+
+          - Huawei button removed, HMS Maps not compiled.
+          - Invisible service, no icon, arm64.
+          - Built-in updater: downloads the signed Lite APK from GitHub and installs it over the previous version.
+          - Closed \`libpot.so\` and Morphe PoToken API removed, not redistributable by a fork.
+          - Signature differs from official Morphe: officially patched apps may report MicroG as not recommended.
+          - SHA-256: \`$SHA\`
+
+          Prepared with the help of an AI and tested by myself.
+          EOF
+          if gh release view "lite-v$LITE_VERSION" >/dev/null 2>&1; then
+            gh release upload "lite-v$LITE_VERSION" "$APK" SHA256SUMS.txt --clobber
+            gh release edit "lite-v$LITE_VERSION" --title "MicroG RE Lite $LITE_VERSION" --notes-file notes.md
+          else
+            gh release create "lite-v$LITE_VERSION" "$APK" SHA256SUMS.txt --title "MicroG RE Lite $LITE_VERSION" --notes-file notes.md
+          fi
+          python3 - <<PY
+          import json
+          data = {
+              "version": "$LITE_VERSION",
+              "base_version": "$BASE",
+              "description": "MicroG RE Lite $LITE_VERSION, basée sur MicroG RE officielle v$BASE. Mise à jour signée depuis GitHub.",
+              "assets": [{
+                  "name": "$APK",
+                  "download_url": "https://github.com/$GITHUB_REPOSITORY/releases/download/lite-v$LITE_VERSION/$APK",
+                  "size": $SIZE,
+                  "sha256": "$SHA"
+              }]
+          }
+          open("lite-release.json", "w").write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+          open("VERSION", "w").write("$LITE_VERSION\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lite-release.json VERSION SHA256SUMS.txt
+          if ! git diff --cached --quiet; then
+            git commit -m "MicroG RE Lite $LITE_VERSION based on official MicroG RE v$BASE [skip ci]"
+            git push
+          fi
