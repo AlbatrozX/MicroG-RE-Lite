@@ -11,7 +11,7 @@ not be redistributed by this fork; CI must exclude it and accept the
 resulting PoToken limitation, or use the official signed MicroG instead.
 """
 import os, pathlib, sys
-LITE_VERSION=os.environ.get("LITE_VERSION","8.3")
+LITE_VERSION=os.environ.get("LITE_VERSION","8.4")
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 
@@ -62,19 +62,16 @@ patch(
 # SettingsActivity alias, which also duplicates MAIN/DEFAULT). Samsung sends
 # that intent unscoped, so manual opening shows a chooser with every app on
 # the phone, then two identical "Paramètres MicroG" entries. Lite is an
-# invisible service: drop APPLICATION_PREFERENCES entirely (the Samsung
-# "Configuration dans..." row disappears) and drop the alias intent-filter.
+# invisible service: keep one APPLICATION_PREFERENCES on MainSettingsActivity
+# (single "Configurer" row in Android app-info), drop the alias duplicate.
 # Settings stay reachable directly, single entry each: the app-info "Ouvrir"
 # button (SettingsActivityInfo, category INFO), the system Settings entry
 # (SettingsActivityLink, EXTRA_SETTINGS), Duo's explicit MainSettingsActivity
 # component, and the x-gms-settings deep link. The alias component itself is
 # kept exported so explicit component launches keep working.
 manifest = "play-services-core/src/main/AndroidManifest.xml"
-patch(
-    manifest,
-    '                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />\n',
-    "                <!-- Lite: no APPLICATION_PREFERENCES (Samsung unscoped chooser + duplicate) -->\n",
-)
+# Lite 8.4: keep exactly ONE APPLICATION_PREFERENCES (MainSettingsActivity) so Android
+# app-info shows the single "Configurer dans MicroG RE Lite" row; alias duplicate removed below.
 patch(
     manifest,
     """            android:targetActivity="org.microg.gms.ui.MainSettingsActivity">
@@ -87,6 +84,20 @@ patch(
     """            android:targetActivity="org.microg.gms.ui.MainSettingsActivity">
             <!-- Lite: no intent-filter, explicit component only (was duplicate MAIN/APPLICATION_PREFERENCES) -->
         </activity-alias>""",
+)
+
+# 4b. Totally invisible (8.4): launcher alias forced disabled in manifest and
+# the hide/show icon option removed from App settings, so there is no way to
+# surface an icon. Settings stay reachable via Configurer / Ouvrir / Duo.
+patch(
+    manifest,
+    'android:name="org.microg.gms.ui.SettingsActivityLauncher"\n            android:enabled="${launcherIconEnabled}"',
+    'android:name="org.microg.gms.ui.SettingsActivityLauncher"\n            android:enabled="false"',
+)
+patch(
+    "play-services-core/src/main/kotlin/org/microg/gms/ui/AppSettingsFragment.kt",
+    "findPreference<SwitchPreferenceCompat>(PREF_HIDE_LAUNCHER_ICON)?.apply {",
+    "findPreference<SwitchPreferenceCompat>(PREF_HIDE_LAUNCHER_ICON)?.apply { isVisible = false // Lite: always invisible, no icon option",
 )
 print("Lite patch done. Build only the default flavor, never the huawei flavor.")
 
@@ -132,7 +143,7 @@ patch(
     updater,
     ".setMessage(activity.getString(R.string.update_up_to_date_message, update.version))",
     f""".setMessage(
-                "Dernière MicroG RE Lite : v" + update.version + ", basée sur MicroG RE officielle v" + update.baseVersion +
+                "Dernière version : MicroG RE Lite v" + update.version + ", basée sur MicroG RE officielle v" + update.baseVersion +
                     "\\nTa version : MicroG RE Lite {LITE_VERSION}, basée sur MicroG RE officielle v" + BuildConfig.VERSION_NAME +
                     "\\nAucune mise à jour Lite plus récente. " +
                     "Quand une nouvelle MicroG RE officielle stable sortira, les patchs Lite seront réappliqués, signés et publiés automatiquement."
