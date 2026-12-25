@@ -1,1 +1,1 @@
-ab6d580f45e3bc6cbaa1c41d74bf619ead1b411c897cbfe32a95a5d6efdba61b  MicroG-RE-Lite-8.3.apk
+4ca388c3baa49208791d6a7726fa12d64127c8da32f230b42c036a26385bc686  MicroG-RE-Lite-8.4.apk
