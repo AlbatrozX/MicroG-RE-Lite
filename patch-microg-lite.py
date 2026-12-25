@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""MicroG RE Lite patch (text only, run in CI on a fresh upstream clone).
+
+Layers, from the official-vs-RE comparison of 25 Dec 2026:
+1. Hide the RE-added Huawei sign-in button (spoof_button) in AssistantActivity.
+2. Drop the always-compiled HMS Maps dependency, mirroring upstream GmsCore
+   where HMS is conditional. The huawei flavor itself is simply not built
+   for the Samsung/default variant; its sources stay for upstream sync.
+No signature handling is touched. libpot.so is closed Morphe code and must
+not be redistributed by this fork; CI must exclude it and accept the
+resulting PoToken limitation, or use the official signed MicroG instead.
+"""
+import os, pathlib, sys
+LITE_VERSION=os.environ.get("LITE_VERSION","8.3")
+
+root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+
+def patch(path, old, new):
+    p = root / path
+    text = p.read_text()
+    if old not in text:
+        print(f"SKIP anchor missing: {path}")
+        return False
+    p.write_text(text.replace(old, new, 1))
+    print(f"OK {path}")
+    return True
+
+# 1. Huawei button: never show it, keep the view so layouts stay valid.
+patch(
+    "play-services-core/src/main/java/org/microg/gms/auth/login/AssistantActivity.java",
+    "findViewById(R.id.spoof_button).setOnClickListener(v -> onHuaweiButtonClicked());",
+    "findViewById(R.id.spoof_button).setVisibility(View.GONE); // Lite: no Huawei button",
+)
+patch(
+    "play-services-core/src/main/java/org/microg/gms/auth/login/LoginActivity.java",
+    "setSpoofButtonText(R.string.auth_huawei_button);",
+    "setSpoofButtonText(null); // Lite: no Huawei button",
+)
+
+# 1b. Hide the HMS API-key preference (renderer not compiled, see below).
+patch(
+    "play-services-location/core/src/main/kotlin/org/microg/gms/location/ui/LocationPreferencesFragment.kt",
+    'hmsApiKey = preferenceScreen.findPreference("pref_hms_api_key") ?: hmsApiKey',
+    'hmsApiKey = preferenceScreen.findPreference("pref_hms_api_key") ?: hmsApiKey\n        hmsApiKey.isVisible = false // Lite: no HMS',
+)
+
+# 2. HMS Maps: do not compile the Huawei map renderer into the default APK.
+patch(
+    "play-services-core/build.gradle",
+    "implementation project(':play-services-maps-core-hms')",
+    "// Lite: HMS Maps not compiled (upstream GmsCore makes it conditional)",
+)
+# 3. App name: MicroG RE Lite (application label + launcher alias label).
+patch(
+    "play-services-core/src/main/res/values/strings.xml",
+    '<string name="gms_app_name" translatable="false">Morphe MicroG</string>',
+    '<string name="gms_app_name" translatable="false">MicroG RE Lite</string>',
+)
+
+# 4. Opening links cleanup (25 Dec 2026, Samsung app-info screenshots):
+# RE declares APPLICATION_PREFERENCES twice (MainSettingsActivity + the
+# SettingsActivity alias, which also duplicates MAIN/DEFAULT). Samsung sends
+# that intent unscoped, so manual opening shows a chooser with every app on
+# the phone, then two identical "Paramètres MicroG" entries. Lite is an
+# invisible service: drop APPLICATION_PREFERENCES entirely (the Samsung
+# "Configuration dans..." row disappears) and drop the alias intent-filter.
+# Settings stay reachable directly, single entry each: the app-info "Ouvrir"
+# button (SettingsActivityInfo, category INFO), the system Settings entry
+# (SettingsActivityLink, EXTRA_SETTINGS), Duo's explicit MainSettingsActivity
+# component, and the x-gms-settings deep link. The alias component itself is
+# kept exported so explicit component launches keep working.
+manifest = "play-services-core/src/main/AndroidManifest.xml"
+patch(
+    manifest,
+    '                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />\n',
+    "                <!-- Lite: no APPLICATION_PREFERENCES (Samsung unscoped chooser + duplicate) -->\n",
+)
+patch(
+    manifest,
+    """            android:targetActivity="org.microg.gms.ui.MainSettingsActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>""",
+    """            android:targetActivity="org.microg.gms.ui.MainSettingsActivity">
+            <!-- Lite: no intent-filter, explicit component only (was duplicate MAIN/APPLICATION_PREFERENCES) -->
+        </activity-alias>""",
+)
+print("Lite patch done. Build only the default flavor, never the huawei flavor.")
+
+# 5. Updater Lite (25 Dec 2026): stable channel only, no prerelease checkbox,
+#    official-vs-Lite versions shown; section 6 points the feed at the
+#    public Lite releases so the button downloads the signed Lite APK.
+updater = "play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt"
+patch(
+    updater,
+    """    @JvmStatic
+    fun includePrerelease(context: Context): Boolean =
+        isDevBuild() || getPrereleasePref(context) == true""",
+    """    @JvmStatic
+    fun includePrerelease(context: Context): Boolean = false // Lite: stable official releases only, no prerelease option""",
+)
+patch(
+    updater,
+    """    fun persistDevChannelIfNeeded(context: Context) {
+        if (!isDevBuild()) return""",
+    """    fun persistDevChannelIfNeeded(context: Context) {
+        return // Lite: never persist a dev channel
+        @Suppress("UNREACHABLE_CODE") if (!isDevBuild()) return""",
+)
+patch(
+    updater,
+    """        if (isDevBuild()) {
+            view.findViewById<android.view.View>(R.id.update_prerelease_row)
+                .visibility = android.view.View.GONE
+        }""",
+    """        // Lite: prerelease checkbox removed entirely
+        view.findViewById<android.view.View>(R.id.update_prerelease_row)
+            .visibility = android.view.View.GONE""",
+)
+patch(
+    updater,
+    """        // Only a stable build can opt into the dev channel; on a dev build the channel is
+        // forced by the version name, so the switch is left out to avoid an unchangeable toggle.
+        if (isDevBuild()) {""",
+    """        // Lite: no prerelease switch in the up-to-date dialog either.
+        if (true) {""",
+)
+patch(
+    updater,
+    ".setMessage(activity.getString(R.string.update_up_to_date_message, update.version))",
+    f""".setMessage(
+                "Dernière MicroG RE Lite : v" + update.version + ", basée sur MicroG RE officielle v" + update.baseVersion +
+                    "\\nTa version : MicroG RE Lite {LITE_VERSION}, basée sur MicroG RE officielle v" + BuildConfig.VERSION_NAME +
+                    "\\nAucune mise à jour Lite plus récente. " +
+                    "Quand une nouvelle MicroG RE officielle stable sortira, les patchs Lite seront réappliqués, signés et publiés automatiquement."
+            )""",
+)
+patch(
+    updater,
+    """            versionFrom.text = activity.getString(R.string.update_version_tag, BuildConfig.VERSION_NAME)
+            versionTo.text = activity.getString(R.string.update_version_tag, u.version)""",
+    f"""            versionFrom.text = "Ta version Lite {LITE_VERSION} (basée sur officielle v" + BuildConfig.VERSION_NAME + ")"
+            versionTo.text = "Lite " + u.version + " (basée sur officielle v" + u.baseVersion + ')'""",
+)
+patch(
+    updater,
+    "val notes = u.releaseNotes?.let { renderReleaseNotes(it) }?.takeIf { it.isNotBlank() }",
+    f"""val notes = "MicroG RE Lite : v" + u.version + ", basée sur MicroG RE officielle v" + u.baseVersion + " (mise à jour Lite basée sur cette version)" +
+                "<br>Ta version : MicroG RE Lite {LITE_VERSION}, basée sur MicroG RE officielle v" + BuildConfig.VERSION_NAME +
+                "<br>Mettre a jour télécharge l'APK Lite signée depuis GitHub : les patchs Lite sont réappliqués " +
+                "sur la nouvelle base officielle, puis l'APK Lite signée s'installe par-dessus " +
+                "(l'APK officiel seul ne peut pas mettre a jour Lite, signature différente).<br><br>" +
+                (u.releaseNotes?.let {{ renderReleaseNotes(it) }} ?: "")""",
+)
+patch(
+    "play-services-core/src/main/res/values/strings.xml",
+    '<string name="pref_update_summary">Check GitHub for a newer version.</string>',
+    '<string name="pref_update_summary">Stable MicroG RE official releases only. Shows the official version and your Lite version; Lite patches are reapplied on the new base.</string>',
+)
+patch(
+    "play-services-core/src/main/res/values-fr-rFR/strings.xml",
+    '<string name="pref_update_summary">Vérifier sur GitHub si une version plus récente est disponible.</string>',
+    '<string name="pref_update_summary">Versions stables officielles MicroG RE uniquement. Affiche la version officielle et ta version Lite ; les patchs Lite sont réappliqués sur la nouvelle base.</string>',
+)
+print("Lite updater patch done: stable only, no prerelease checkbox, official vs Lite versions.")
+
+# 6. Public Lite updater (25 Dec 2026): check the public Lite release feed,
+#    download the signed Lite APK from GitHub and hand it to the system
+#    installer (existing runUpdateFlow: install permission, progress,
+#    signature match check, installer). No token needed, repo is public.
+patch(updater,
+ 'private const val RELEASE_JSON_URL = "https://raw.githubusercontent.com/MorpheApp/MicroG-RE/%s/microg-release.json"',
+ 'private const val RELEASE_JSON_URL = "https://raw.githubusercontent.com/AlbatrozX/MicroG-RE-Lite/main/lite-release.json" // Lite public feed')
+patch(updater,'private const val USER_AGENT = "Morphe-MicroG-Updater"','private const val USER_AGENT = "MicroG-RE-Lite-Updater"')
+patch(updater,'private const val WEBSITE_DOWNLOAD_URL = "https://morphe.software/microg"','private const val WEBSITE_DOWNLOAD_URL = "https://github.com/AlbatrozX/MicroG-RE-Lite/releases"')
+patch(updater,'"Morphe MicroG v${update.version}"','"MicroG RE Lite v${update.version}"')
+patch(updater,'        var version: String = ""','        var version: String = ""\n        var baseVersion: String = "" // Lite: official MicroG RE base version')
+patch(updater,'version = normalizeVersion(releaseVersion)','version = normalizeVersion(releaseVersion)\n                baseVersion = normalizeVersion(root.get("base_version")?.asString ?: "")')
+patch(updater,'return compareVersions(version, BuildConfig.VERSION_NAME) > 0',f'return compareVersions(version, "{LITE_VERSION}") > 0 // Lite: compare Lite revisions')
+# fetchReleases: single public feed, stable only already enforced
+patch(updater,'val branches = if (includePrerelease) listOf(STABLE_BRANCH, PRERELEASE_BRANCH) else listOf(STABLE_BRANCH)','val branches = listOf(STABLE_BRANCH) // Lite: one public stable feed')
+
+# 7. Closed Morphe parts removed for public distribution (25 Dec 2026):
+#    libpot.so may not be used/distributed by forks, and the Morphe API key
+#    must be removed by forks (upstream NOTICE/README). Stub the Morphe
+#    PoToken remote service to an empty token; classic microG PoToken stays.
+for so in root.glob("**/libpot.so"):
+    so.unlink(); print("removed closed", so.relative_to(root))
+stub = """package org.microg.gms.potokens
+
+import android.content.Context
+import com.google.android.gms.potokens.PoTokenResultWrap
+
+/**
+ * Lite stub: the Morphe PoToken API and its closed native library are not
+ * redistributable by forks, so Lite returns an empty token here. The classic
+ * microG PoToken service remains available.
+ */
+class RemoteService(@Suppress("UNUSED_PARAMETER") context: Context) {
+    suspend fun callPoToken(packageName: String, statement: String, inputData: ByteArray): ByteArray =
+        PoTokenResultWrap().encode()
+
+    suspend fun createLocalPoToken(packageName: String, inputData: ByteArray): ByteArray =
+        PoTokenResultWrap().encode()
+}
+"""
+(root/"play-services-core/src/main/kotlin/org/microg/gms/potokens/RemoteService.kt").write_text(stub)
+print("Lite: Morphe PoToken API/libpot removed (closed, not redistributable)")
+
+# 8. Monotonic versionCode: upstream code + Lite revision offset, so each
+#    Lite release installs over the previous one.
+major, minor = (LITE_VERSION.split(".") + ["0"])[:2]
+offset = int(major) * 100 + int(minor)
+bg = root / "build.gradle"
+text = bg.read_text()
+import re as _re
+m = _re.search(r"def ourGmsVersionCode = (\d+)", text)
+if m:
+    bg.write_text(text.replace(m.group(0), f"def ourGmsVersionCode = {int(m.group(1)) + offset} // Lite {LITE_VERSION} offset"))
+    print("Lite versionCode offset", offset)
+else:
+    print("SKIP versionCode anchor missing")
+print("Lite public patch done, version", LITE_VERSION)
