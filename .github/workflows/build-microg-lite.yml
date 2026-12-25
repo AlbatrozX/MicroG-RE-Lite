@@ -87,7 +87,9 @@ jobs:
           grep -q "Lite: no Huawei button" upstream/play-services-core/src/main/java/org/microg/gms/auth/login/AssistantActivity.java
           grep -q "Lite: HMS Maps not compiled" upstream/play-services-core/build.gradle
           ! grep -q "implementation project(':play-services-maps-core-hms')" upstream/play-services-core/build.gradle
-          ! grep -q 'action android:name="android.intent.action.APPLICATION_PREFERENCES"' upstream/play-services-core/src/main/AndroidManifest.xml
+          test "$(grep -c 'action android:name="android.intent.action.APPLICATION_PREFERENCES"' upstream/play-services-core/src/main/AndroidManifest.xml)" = "1"
+          grep -A1 'SettingsActivityLauncher' upstream/play-services-core/src/main/AndroidManifest.xml | grep -q 'android:enabled="false"'
+          grep -q 'always invisible, no icon option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/AppSettingsFragment.kt
           grep -q '>MicroG RE Lite</string>' upstream/play-services-core/src/main/res/values/strings.xml
           grep -q 'Lite: stable official releases only, no prerelease option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
           grep -q 'raw.githubusercontent.com/AlbatrozX/MicroG-RE-Lite/main/lite-release.json' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
