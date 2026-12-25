@@ -4,7 +4,7 @@
 
 Préparé avec l'aide d'une IA et testé par moi-même.
 
-## [8.3] — à venir
+## [8.3] — 2026-12-25
 
 Version Lite basée sur MicroG RE officielle 8.0.0.
 
@@ -16,7 +16,7 @@ Version Lite basée sur MicroG RE officielle 8.0.0.
 - `libpot.so` fermé de Morphe exclu (non redistribuable) : PoToken Morphe local absent / limité.
 - Signature propre à la Lite, différente du certificat officiel Morphe : un YouTube patché officiel peut dire « pas recommandé ». Aucun contournement de signature.
 - Mise à jour intégrée : télécharge l'APK signée depuis les releases GitHub de ce dépôt.
-- `SHA256SUMS` régénéré et publié avec la release 8.3 (le fichier du dépôt est un placeholder en attendant).
+- `SHA256SUMS` publié avec la release 8.3.
 
 ### Téléchargement
 
@@ -31,7 +31,7 @@ Version Lite basée sur MicroG RE officielle 8.0.0.
 
 Prepared with the help of an AI and tested by myself.
 
-## [8.3] — upcoming
+## [8.3] — 2026-12-25
 
 Lite version based on official MicroG RE 8.0.0.
 
@@ -43,7 +43,7 @@ Lite version based on official MicroG RE 8.0.0.
 - Morphe's closed `libpot.so` excluded (not redistributable): local Morphe PoToken absent / limited.
 - Lite's own signature, different from the official Morphe certificate: an officially patched YouTube may say “not recommended”. No signature bypass.
 - Built-in updates: downloads the signed APK from this repository's GitHub releases.
-- `SHA256SUMS` regenerated and published with the 8.3 release (the file in the repository is a placeholder until then).
+- `SHA256SUMS` published with the 8.3 release.
 
 ### Download
 
