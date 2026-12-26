@@ -24,6 +24,7 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       upstream: ${{ steps.plan.outputs.upstream }}
       lite_version: ${{ steps.plan.outputs.lite_version }}
@@ -61,6 +62,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.build_needed == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Clone upstream latest stable official
@@ -124,6 +126,7 @@ jobs:
     needs: [prepare, build]
     if: needs.prepare.outputs.build_needed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: release
     permissions:
       contents: write
