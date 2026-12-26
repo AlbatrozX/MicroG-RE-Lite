@@ -22,7 +22,7 @@
 
 **Version Lite 8.6**, basée sur **MicroG RE officielle 8.0.0** (MorpheApp/MicroG-RE), elle-même basée sur microG GmsCore. Une variante allégée, invisible et sans Huawei visible, pensée pour les appareils Android arm64 classiques (par exemple Samsung).
 
-Préparé avec l’aide d’une IA et testé par moi-même.
+Préparé avec l'aide d'une IA et testé par moi-même.
 
 > [!WARNING]
 > **Signature différente de l'officielle Morphe.** Cette version Lite est signée avec ma propre clé, pas avec le certificat officiel Morphe. Un YouTube patché avec les patchs Morphe officiels peut donc dire que ce MicroG n'est **« pas recommandé »**, voire ne pas le reconnaître comme le MicroG officiel. Aucun contournement de signature n'est fait ici. Si vous avez besoin de la reconnaissance officielle Morphe, installez plutôt la [MicroG RE officielle](https://github.com/MorpheApp/MicroG-RE).
@@ -85,7 +85,7 @@ La mise à jour intégrée télécharge l'APK signée publiée dans les [release
 
 Projet indépendant, non affilié à Morphe, microG, Google ou YouTube. Les noms cités servent uniquement à décrire l'origine du logiciel.
 
-Préparé avec l’aide d’une IA et testé par moi-même.
+Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## Licence
 
@@ -97,6 +97,15 @@ Apache-2.0 — voir [LICENSE](LICENSE) et [NOTICE-LITE.md](NOTICE-LITE.md). Le c
 
 MicroG RE Lite déclare son rôle d'application complémentaire dans son APK : meta-data `com.albatrozx.microg_re_lite.ROLE = companion-gms-service`, `COMPANION_FOR = morphe-manager-extended`, `API_VERSION = 1`, plus une description Android. Il n'existe aucun flag Android officiel générique companion/add-on : c'est purement informatif, sans permission et sans comportement système modifié. Morphe Manager Extended lit cette déclaration dans son tiroir « Informations de l'add-on ». La confiance reste le package et le certificat.
 
+
+## Installation simple et sécurité (débutants)
+
+- **Android 10 et plus récent** sont pris en charge (l'application demande au minimum une version plus ancienne, donc Android 10+ fonctionne).
+- Téléchargez l'APK **uniquement** depuis les releases GitHub de Lucas Soboul (AlbatrozX) : Morphe Manager Extended et MicroG RE Lite se mettent à jour depuis leurs dépôts GitHub respectifs, liés entre eux par la passerelle Paramètres MicroG intégrée.
+- Android peut afficher « source inconnue » ou un avertissement Play Protect : c'est normal pour une application installée hors Play Store. Aucun contournement n'est fait : Android garde ses avertissements et vous confirmez chaque installation.
+- Vérifiez l'empreinte **SHA-256** publiée avec chaque release et la signature stable de Lucas avant d'installer un fichier venu d'ailleurs. Ne téléchargez jamais ces applications depuis un site tiers.
+- Projet indépendant et non officiel, sans affiliation avec Morphe, microG, Google ou YouTube. Licences des projets d'origine respectées (voir LICENSE / NOTICE). Aucun YouTube patché n'est intégré ni distribué.
+- Parcours débutant : « Tout préparer automatiquement » guide la première installation, la version recommandée est sélectionnée automatiquement, le téléchargement se fait dans l'application (fenêtre guidée) et le fichier téléchargé est repris automatiquement pour continuer le patch.
 
 # English
 
@@ -190,15 +199,6 @@ Prepared with the help of an AI and tested by myself.
 ## Licence
 
 Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE-LITE.md](NOTICE-LITE.md). The original code stays under the microG / MicroG RE Apache-2.0 licence; keep the origin notices and the name of Lucas Soboul (AlbatrozX) for the Lite part. `libpot.so` and the Morphe token API are **not** covered by Apache-2.0 and are not included here.
-
-## Installation simple et sécurité (débutants)
-
-- **Android 10 et plus récent** sont pris en charge (l'application demande au minimum une version plus ancienne, donc Android 10+ fonctionne).
-- Téléchargez l'APK **uniquement** depuis les releases GitHub de Lucas Soboul (AlbatrozX) : Morphe Manager Extended et MicroG RE Lite se mettent à jour depuis leurs dépôts GitHub respectifs, liés entre eux par la passerelle Paramètres MicroG intégrée.
-- Android peut afficher « source inconnue » ou un avertissement Play Protect : c'est normal pour une application installée hors Play Store. Aucun contournement n'est fait : Android garde ses avertissements et vous confirmez chaque installation.
-- Vérifiez l'empreinte **SHA-256** publiée avec chaque release et la signature stable de Lucas avant d'installer un fichier venu d'ailleurs. Ne téléchargez jamais ces applications depuis un site tiers.
-- Projet indépendant et non officiel, sans affiliation avec Morphe, microG, Google ou YouTube. Licences des projets d'origine respectées (voir LICENSE / NOTICE). Aucun YouTube patché n'est intégré ni distribué.
-- Parcours débutant : « Tout préparer automatiquement » guide la première installation, la version recommandée est sélectionnée automatiquement, le téléchargement se fait dans l'application (fenêtre guidée) et le fichier téléchargé est repris automatiquement pour continuer le patch.
 
 ## Easy install and safety (beginners)
 
