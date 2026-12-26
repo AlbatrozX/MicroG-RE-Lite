@@ -33,7 +33,7 @@ jobs:
       lite_version: ${{ steps.plan.outputs.lite_version }}
       build_needed: ${{ steps.plan.outputs.build_needed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
@@ -59,7 +59,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Cloner la dernière MicroG RE officielle stable
         env:
           UPSTREAM_TAG: ${{ needs.prepare.outputs.upstream }}
@@ -124,7 +124,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v4
         with:
           name: microg-re-lite-unsigned
