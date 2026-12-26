@@ -91,6 +91,8 @@ jobs:
           grep -A1 'SettingsActivityLauncher' upstream/play-services-core/src/main/AndroidManifest.xml | grep -q 'android:enabled="false"'
           grep -q 'always invisible, no icon option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/AppSettingsFragment.kt
           grep -q '>MicroG RE Lite</string>' upstream/play-services-core/src/main/res/values/strings.xml
+          grep -q 'com.albatrozx.microg_re_lite.ROLE' upstream/play-services-core/src/main/AndroidManifest.xml
+          grep -q 'gms_app_description' upstream/play-services-core/src/main/AndroidManifest.xml
           grep -q 'Lite: stable official releases only, no prerelease option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
           grep -q 'raw.githubusercontent.com/AlbatrozX/MicroG-RE-Lite/main/lite-release.json' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
           test -z "$(find upstream -name libpot.so)"
