@@ -6,7 +6,7 @@ Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## Origine
 
-- **MicroG-RE-Lite 8.3** est une variante Lite allégée, préparée et publiée par **Lucas Soboul (AlbatrozX)**, basée sur **MicroG RE officielle 8.0.0**.
+- **MicroG RE Lite 8.6** est une variante Lite allégée, préparée et publiée par **Lucas Soboul (AlbatrozX)**, basée sur **MicroG RE officielle 8.0.0**.
 - MicroG RE : Copyright 2026 Morphe — https://github.com/MorpheApp/MicroG-RE
 - Basé sur microG GmsCore : Copyright 2013-2025 microG Project Team — https://github.com/microg/GmsCore
 
@@ -34,7 +34,7 @@ Prepared with the help of an AI and tested by myself.
 
 ## Origin
 
-- **MicroG-RE-Lite 8.3** is a trimmed Lite variant, prepared and published by **Lucas Soboul (AlbatrozX)**, based on **official MicroG RE 8.0.0**.
+- **MicroG RE Lite 8.6** is a trimmed Lite variant, prepared and published by **Lucas Soboul (AlbatrozX)**, based on **official MicroG RE 8.0.0**.
 - MicroG RE: Copyright 2026 Morphe — https://github.com/MorpheApp/MicroG-RE
 - Based on microG GmsCore: Copyright 2013-2025 microG Project Team — https://github.com/microg/GmsCore
 
