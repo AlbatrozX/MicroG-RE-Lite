@@ -39,7 +39,7 @@ Version Lite basée sur MicroG RE officielle 8.0.0.
 - Bouton « Ouvrir » masqué dans la fiche Android : il reste « Configurer dans MicroG RE Lite », « Désinstaller » et « Forcer l’arrêt ».
 - Retour direct dans Morphe Manager Extended quand un sous-paramètre est ouvert depuis le Manager ; application autonome sinon.
 
-Préparé avec l’aide d’une IA et testé par moi-même.
+Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## [8.5] — 2026-12-26
 
@@ -60,7 +60,7 @@ Version Lite basée sur MicroG RE officielle 8.0.0.
 - Application totalement invisible : aucune icône possible, option d’affichage de l’icône retirée des paramètres.
 - Menu « Vous êtes à jour » simplifié, sans répétition.
 
-Préparé avec l’aide d’une IA et testé par moi-même.
+Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## [8.4] — 2026-12-26
 
