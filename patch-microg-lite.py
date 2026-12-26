@@ -333,4 +333,36 @@ if "morpheEntryDestinationId" not in _ms:
     _main.write_text(_ms); print("Lite 8.5 Morphe return gateway added")
 print("Lite 8.5 patch done")
 
+# 10. Lite 8.6 : declaration add-on / application complementaire.
+# Aucun flag Android officiel generique companion/add-on n'existe. Meilleur
+# choix informatif sans casser ni bloquer : meta-data custom dans un
+# namespace propre au projet (pas app.morphe.*) + android:description pour
+# l'humain. Purement declaratif : aucune permission, aucun comportement
+# systeme modifie, invisibilite conservee. Morphe Manager Extended lit
+# ROLE via GET_META_DATA ; la confiance reste package + certificat.
+_mf = root / manifest
+_mt = _mf.read_text()
+if "com.albatrozx.microg_re_lite.ROLE" not in _mt:
+    _meta = """        <!-- Lite: application complementaire (add-on) de Morphe Manager Extended, declaration informative -->
+        <meta-data android:name="com.albatrozx.microg_re_lite.ROLE" android:value="companion-gms-service" />
+        <meta-data android:name="com.albatrozx.microg_re_lite.COMPANION_FOR" android:value="morphe-manager-extended" />
+        <meta-data android:name="com.albatrozx.microg_re_lite.API_VERSION" android:value="1" />
+"""
+    assert "</application>" in _mt
+    _mt = _mt.replace("</application>", _meta + "    </application>", 1)
+    # android:description sur <application> si absent
+    import re as _re3
+    _m = _re3.search(r"<application\b[^>]*>", _mt, flags=_re3.S)
+    assert _m
+    if "android:description" not in _m.group(0):
+        _tag = _m.group(0).replace("<application", '<application\n        android:description="@string/gms_app_description"', 1)
+        _mt = _mt[:_m.start()] + _tag + _mt[_m.end():]
+    _mf.write_text(_mt); print("Lite 8.6 add-on meta-data + description")
+patch(
+    "play-services-core/src/main/res/values/strings.xml",
+    '<string name="gms_app_name" translatable="false">MicroG RE Lite</string>',
+    '<string name="gms_app_name" translatable="false">MicroG RE Lite</string>\n    <string name="gms_app_description" translatable="false">Application complémentaire (add-on) de Morphe Manager Extended : service MicroG RE Lite invisible, géré depuis Morphe Manager Extended.</string>',
+)
+print("Lite 8.6 patch done")
+
 print("Lite public patch done, version", LITE_VERSION)
