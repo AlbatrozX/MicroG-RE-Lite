@@ -108,7 +108,7 @@ jobs:
           assert not any("libpot" in n for n in libs), "libpot fermée présente"
           assert not any("hms" in n.lower() for n in libs), "librairie native HMS présente"
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: microg-re-lite-unsigned
           path: MicroG-RE-Lite-*-unsigned.apk
