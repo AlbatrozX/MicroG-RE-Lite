@@ -93,6 +93,11 @@ Apache-2.0 — voir [LICENSE](LICENSE) et [NOTICE-LITE.md](NOTICE-LITE.md). Le c
 
 ---
 
+### Déclaration add-on (depuis Lite 8.6)
+
+MicroG RE Lite déclare son rôle d'application complémentaire dans son APK : meta-data `com.albatrozx.microg_re_lite.ROLE = companion-gms-service`, `COMPANION_FOR = morphe-manager-extended`, `API_VERSION = 1`, plus une description Android. Il n'existe aucun flag Android officiel générique companion/add-on : c'est purement informatif, sans permission et sans comportement système modifié. Morphe Manager Extended lit cette déclaration dans son tiroir « Informations de l'add-on ». La confiance reste le package et le certificat.
+
+
 # English
 
 # MicroG-RE-Lite
@@ -203,3 +208,7 @@ Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE-LITE.md](NOTICE-LITE.md). The 
 - Check the **SHA-256** fingerprint published with each release and Lucas's stable signature before installing a file from anywhere else. Never download these apps from a third-party site.
 - Independent unofficial project, not affiliated with Morphe, microG, Google or YouTube. Upstream licences are respected (see LICENSE / NOTICE). No patched YouTube is bundled or distributed.
 - Beginner flow: "Tout préparer automatiquement" guides first install, the recommended version is selected automatically, downloading happens inside the app (guided window) and the downloaded file is picked up automatically to continue patching.
+
+### Add-on declaration (since Lite 8.6)
+
+MicroG RE Lite declares its companion-app role inside its APK: meta-data `com.albatrozx.microg_re_lite.ROLE = companion-gms-service`, `COMPANION_FOR = morphe-manager-extended`, `API_VERSION = 1`, plus an Android description. No official generic Android companion/add-on flag exists: this is purely informative, with no permission and no system behaviour changed. Morphe Manager Extended reads this declaration in its “Add-on information” drawer. Trust remains the package and certificate.
