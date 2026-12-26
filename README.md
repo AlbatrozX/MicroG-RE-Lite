@@ -16,24 +16,24 @@
   <a href="https://github.com/AlbatrozX/MicroG-RE-Lite"><img src="https://img.shields.io/badge/Code%20source-21262d?style=for-the-badge" alt="Code source" /></a>
 </p>
 
-**[⬇ Télécharger MicroG-RE-Lite 8.5 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Code source](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Page vitrine](https://albatrozx.github.io/MicroG-RE-Lite/) · [Sécurité](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
+**[⬇ Télécharger MicroG RE Lite 8.6 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Code source](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Page vitrine](https://albatrozx.github.io/MicroG-RE-Lite/) · [Sécurité](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
 
 🇫🇷 FR — Français · [🌐 EN — English](#english)
 
-**Version Lite 8.5**, basée sur **MicroG RE officielle 8.0.0** (MorpheApp/MicroG-RE), elle-même basée sur microG GmsCore. Une variante allégée, invisible et sans Huawei visible, pensée pour les appareils Android arm64 classiques (par exemple Samsung).
+**Version Lite 8.6**, basée sur **MicroG RE officielle 8.0.0** (MorpheApp/MicroG-RE), elle-même basée sur microG GmsCore. Une variante allégée, invisible et sans Huawei visible, pensée pour les appareils Android arm64 classiques (par exemple Samsung).
 
-Préparé avec l'aide d'une IA et testé par moi-même.
+Préparé avec l’aide d’une IA et testé par moi-même.
 
 > [!WARNING]
 > **Signature différente de l'officielle Morphe.** Cette version Lite est signée avec ma propre clé, pas avec le certificat officiel Morphe. Un YouTube patché avec les patchs Morphe officiels peut donc dire que ce MicroG n'est **« pas recommandé »**, voire ne pas le reconnaître comme le MicroG officiel. Aucun contournement de signature n'est fait ici. Si vous avez besoin de la reconnaissance officielle Morphe, installez plutôt la [MicroG RE officielle](https://github.com/MorpheApp/MicroG-RE).
 >
-> **PoToken interne Morphe absent dans Lite, PotHelper officiel à côté.** La bibliothèque fermée `libpot.so` de Morphe n'est pas redistribuable par un fork : elle est **exclue** de Lite. En revanche **PotHelper est l'application dédiée officielle de MorpheApp** (github.com/MorpheApp/PotHelper) : Morphe Manager Extended propose un bouton qui la télécharge depuis sa source officielle et l'installe à côté de MicroG, sans fusion. Ce n'est ni une version non officielle, ni une copie réduite.
+> **PoToken interne Morphe absent dans Lite, PotHelper officiel à côté.** La bibliothèque fermée `libpot.so` de Morphe n'est pas redistribuable par un fork : elle est **exclue** de Lite. En revanche **PotHelper est l'application dédiée officielle de MorpheApp** (github.com/MorpheApp/PotHelper) : Morphe Manager Extended propose un bouton qui la télécharge depuis sa source officielle et l'installe à côté de MicroG, sans fusion. Ce n’est ni une version non officielle, ni une copie réduite. À savoir : le dépôt PotHelper est archivé et Morphe indique qu’il est remplacé par MicroG RE 8.0 ou plus récent avec les derniers patchs ; le bouton reste utile pour les applications patchées qui le demandent encore.
 >
 > **Pas pour les appareils Huawei.** Le bouton « Huawei » de connexion est retiré et HMS Maps n'est pas compilé. Si votre appareil dépend de Huawei/HMS, utilisez la version officielle.
 
 ## Ce que change la version Lite
 
-| | MicroG RE officielle 8.0.0 | MicroG-RE-Lite 8.5 |
+| | MicroG RE officielle 8.0.0 | MicroG RE Lite 8.6 |
 |---|---|---|
 | Base | MorpheApp/MicroG-RE 8.0.0 | Même base, allégée |
 | Bouton « Huawei » de connexion | Présent | **Retiré** |
@@ -49,10 +49,10 @@ Le reste suit MicroG RE : même package `app.morphe.android.gms`, mêmes service
 
 ## Installation
 
-1. Téléchargez l'APK `MicroG-RE-Lite-8.5.apk` depuis la [dernière release](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest). Téléchargez-la **uniquement** depuis ce dépôt.
+1. Téléchargez l'APK `MicroG-RE-Lite-8.6.apk` depuis la [dernière release](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest). Téléchargez-la **uniquement** depuis ce dépôt.
 2. Vérifiez son empreinte SHA-256 avec le fichier `SHA256SUMS.txt` publié dans la release.
 3. Installez l'APK (Android demandera d'autoriser l'installation depuis votre navigateur ou votre gestionnaire de fichiers).
-4. L'application est **invisible (noicon)** : aucune icône au lanceur, c'est normal. On y accède par les réglages de l'application patchée qui l'utilise, ou via **Paramètres → Applications → MicroG-RE-Lite**.
+4. L'application est **invisible (noicon)** : aucune icône au lanceur, c'est normal. On y accède par les réglages de l'application patchée qui l'utilise, ou via **Paramètres → Applications → MicroG RE Lite → Configurer dans MicroG RE Lite**.
 5. Connectez votre compte Google dans MicroG si l'application patchée le demande, comme avec MicroG RE officielle.
 
 ### Si MicroG RE officielle est déjà installée
@@ -81,11 +81,11 @@ La mise à jour intégrée télécharge l'APK signée publiée dans les [release
 
 - [MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE) — MicroG RE, base de cette version Lite.
 - [microg/GmsCore](https://github.com/microg/GmsCore) — microG, projet d'origine.
-- Version Lite 8.5 préparée et publiée par Lucas Soboul (AlbatrozX).
+- Version Lite 8.6 préparée et publiée par Lucas Soboul (AlbatrozX).
 
 Projet indépendant, non affilié à Morphe, microG, Google ou YouTube. Les noms cités servent uniquement à décrire l'origine du logiciel.
 
-Préparé avec l'aide d'une IA et testé par moi-même.
+Préparé avec l’aide d’une IA et testé par moi-même.
 
 ## Licence
 
@@ -116,24 +116,24 @@ MicroG RE Lite déclare son rôle d'application complémentaire dans son APK : m
   <a href="https://github.com/AlbatrozX/MicroG-RE-Lite"><img src="https://img.shields.io/badge/Source%20code-21262d?style=for-the-badge" alt="Source code" /></a>
 </p>
 
-**[⬇ Download MicroG-RE-Lite 8.5 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Source code](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Showcase page](https://albatrozx.github.io/MicroG-RE-Lite/) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**[⬇ Download MicroG RE Lite 8.6 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Source code](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Showcase page](https://albatrozx.github.io/MicroG-RE-Lite/) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [🇫🇷 FR — Français](#français) · 🌐 EN — English
 
-**Lite version 8.5**, based on **official MicroG RE 8.0.0** (MorpheApp/MicroG-RE), itself based on microG GmsCore. A trimmed, invisible variant with no visible Huawei parts, made for regular arm64 Android devices (for example Samsung).
+**Lite version 8.6**, based on **official MicroG RE 8.0.0** (MorpheApp/MicroG-RE), itself based on microG GmsCore. A trimmed, invisible variant with no visible Huawei parts, made for regular arm64 Android devices (for example Samsung).
 
 Prepared with the help of an AI and tested by myself.
 
 > [!WARNING]
 > **Different signature from official Morphe.** This Lite build is signed with my own key, not with the official Morphe certificate. A YouTube patched with the official Morphe patches may therefore say this MicroG is **“not recommended”**, or may not recognise it as the official MicroG. No signature bypass is done here. If you need official Morphe recognition, install the [official MicroG RE](https://github.com/MorpheApp/MicroG-RE) instead.
 >
-> **Local Morphe PoToken absent / limited.** Morphe's closed `libpot.so` library may not be redistributed by a fork: it is **excluded** from this build. The local Morphe PoToken is therefore absent or limited, and some playback-token features may be reduced or unavailable.
+> **Local Morphe PoToken absent in Lite, official PotHelper beside it.** Morphe's closed `libpot.so` library may not be redistributed by a fork: it is **excluded** from Lite. **PotHelper, however, is MorpheApp's official companion application** (github.com/MorpheApp/PotHelper): Morphe Manager Extended offers a button that downloads it from its official source and installs it beside MicroG, with no fusion. It is neither an unofficial version nor a reduced copy. Note: the PotHelper repository is archived and Morphe says it is superseded by MicroG RE 8.0 or newer with the latest patches; the button remains useful for patched applications that still ask for it.
 >
 > **Not for Huawei devices.** The “Huawei” sign-in button is removed and HMS Maps is not compiled. If your device depends on Huawei/HMS, use the official build.
 
 ## What the Lite version changes
 
-| | Official MicroG RE 8.0.0 | MicroG-RE-Lite 8.5 |
+| | Official MicroG RE 8.0.0 | MicroG RE Lite 8.6 |
 |---|---|---|
 | Base | MorpheApp/MicroG-RE 8.0.0 | Same base, trimmed |
 | “Huawei” sign-in button | Present | **Removed** |
@@ -149,10 +149,10 @@ Everything else follows MicroG RE: same `app.morphe.android.gms` package, same s
 
 ## Installation
 
-1. Download `MicroG-RE-Lite-8.5.apk` from the [latest release](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest). Download it **only** from this repository.
+1. Download `MicroG-RE-Lite-8.6.apk` from the [latest release](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest). Download it **only** from this repository.
 2. Check its SHA-256 fingerprint against the `SHA256SUMS.txt` file published in the release.
 3. Install the APK (Android will ask you to allow installs from your browser or file manager).
-4. The app is **invisible (noicon)**: no launcher icon, that is expected. Reach it from the patched app that uses it, or via **Settings → Apps → MicroG-RE-Lite**.
+4. The app is **invisible (noicon)**: no launcher icon, that is expected. Reach it from the patched app that uses it, or via **Settings → Apps → MicroG RE Lite → Configure in MicroG RE Lite**.
 5. Sign in to your Google account in MicroG if the patched app asks for it, just like with official MicroG RE.
 
 ### If official MicroG RE is already installed
@@ -166,7 +166,7 @@ The built-in updater downloads the signed APK published in this repository's [Gi
 ## Known limitations
 
 - **Official Morphe recognition not guaranteed**: different signature, see the warning at the top. An officially patched YouTube may show “not recommended”.
-- **Local Morphe PoToken absent / limited**: closed `libpot.so` excluded, some playback or token features may be limited.
+- **Local Morphe PoToken absent in Lite**: closed `libpot.so` excluded. **PotHelper is official MorpheApp** and installs beside MicroG through the Morphe Manager Extended button, from github.com/MorpheApp/PotHelper.
 - **Huawei / HMS**: button removed, HMS Maps not compiled, Huawei variant never built. Translated Huawei text strings may remain in resources, inert.
 - **arm64 only**: will not install on a 32-bit or x86 device.
 - **Invisible (noicon)**: no launcher icon, by design.
@@ -181,7 +181,7 @@ The built-in updater downloads the signed APK published in this repository's [Gi
 
 - [MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE) — MicroG RE, the base of this Lite version.
 - [microg/GmsCore](https://github.com/microg/GmsCore) — microG, the original project.
-- Lite version 8.5 prepared and published by Lucas Soboul (AlbatrozX).
+- Lite version 8.6 prepared and published by Lucas Soboul (AlbatrozX).
 
 Independent project, not affiliated with Morphe, microG, Google or YouTube. Names are mentioned only to describe the software's origin.
 
