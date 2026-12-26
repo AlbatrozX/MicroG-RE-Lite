@@ -1,0 +1,47 @@
+name: Test bot MicroG RE Lite
+# Tests inoffensifs : aucun secret, aucune compilation, aucune publication.
+# Vérifie la décision du bot et que les patchs Lite s'appliquent encore
+# proprement sur la dernière MicroG RE officielle stable.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "patch-microg-lite.py"
+      - "plan-lite-release.py"
+      - "verify-lite-patches.py"
+      - "tests/**"
+      - ".github/workflows/build-microg-lite.yml"
+      - ".github/workflows/test-bot.yml"
+      - "VERSION"
+      - "lite-release.json"
+  pull_request:
+    paths:
+      - "patch-microg-lite.py"
+      - "plan-lite-release.py"
+      - "verify-lite-patches.py"
+      - "tests/**"
+      - ".github/workflows/build-microg-lite.yml"
+      - ".github/workflows/test-bot.yml"
+concurrency:
+  group: microg-re-lite-test-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulations de décision du bot
+        run: python3 -m unittest discover -s tests -v
+      - name: Patchs Lite sur la dernière base officielle stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          UPSTREAM_TAG=$(gh api "repos/MorpheApp/MicroG-RE/releases/latest" --jq ".tag_name")
+          echo "Base officielle stable testée : $UPSTREAM_TAG"
+          git clone --depth 1 --filter=blob:none --branch "$UPSTREAM_TAG" https://github.com/MorpheApp/MicroG-RE.git upstream
+          LITE_VERSION=$(cat VERSION) python3 patch-microg-lite.py upstream
+          python3 verify-lite-patches.py upstream

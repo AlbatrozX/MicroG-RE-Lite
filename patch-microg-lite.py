@@ -10,20 +10,44 @@ No signature handling is touched. libpot.so is closed Morphe code and must
 not be redistributed by this fork; CI must exclude it and accept the
 resulting PoToken limitation, or use the official signed MicroG instead.
 """
-import os, pathlib, sys
-LITE_VERSION=os.environ.get("LITE_VERSION","8.5")
+import os, pathlib, re, sys
+
+# Version Lite : variable d'environnement du bot, sinon fichier VERSION à
+# côté de ce script. Jamais de version codée en dur (périmée en silence).
+LITE_VERSION = os.environ.get("LITE_VERSION", "").strip()
+if not LITE_VERSION:
+    _version_file = pathlib.Path(__file__).resolve().parent / "VERSION"
+    LITE_VERSION = _version_file.read_text().strip() if _version_file.exists() else ""
+if not re.fullmatch(r"\d+\.\d+", LITE_VERSION):
+    print(f"ERREUR : LITE_VERSION invalide ou absente : {LITE_VERSION!r}", file=sys.stderr)
+    raise SystemExit(1)
 
 root = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ".")
 
+# Toute ancre disparue (casse upstream) est collectée puis fait échouer le
+# script à la fin : le bot ne compile ni ne publie un Lite amputé en silence.
+FAILURES = []
+
 def patch(path, old, new):
     p = root / path
+    if not p.exists():
+        print(f"SKIP file missing: {path}")
+        FAILURES.append(path)
+        return False
     text = p.read_text()
     if old not in text:
         print(f"SKIP anchor missing: {path}")
+        FAILURES.append(path)
         return False
     p.write_text(text.replace(old, new, 1))
     print(f"OK {path}")
     return True
+
+def require(label, condition):
+    print(("OK " if condition else "SKIP ") + label)
+    if not condition:
+        FAILURES.append(label)
+    return condition
 
 # 1. Huawei button: never show it, keep the view so layouts stay valid.
 patch(
@@ -160,9 +184,9 @@ patch(
     "val notes = u.releaseNotes?.let { renderReleaseNotes(it) }?.takeIf { it.isNotBlank() }",
     f"""val notes = "MicroG RE Lite : v" + u.version + ", basée sur MicroG RE officielle v" + u.baseVersion + " (mise à jour Lite basée sur cette version)" +
                 "<br>Ta version : MicroG RE Lite {LITE_VERSION}, basée sur MicroG RE officielle v" + BuildConfig.VERSION_NAME +
-                "<br>Mettre a jour télécharge l'APK Lite signée depuis GitHub : les patchs Lite sont réappliqués " +
+                "<br>Mettre à jour télécharge l'APK Lite signée depuis GitHub : les patchs Lite sont réappliqués " +
                 "sur la nouvelle base officielle, puis l'APK Lite signée s'installe par-dessus " +
-                "(l'APK officiel seul ne peut pas mettre a jour Lite, signature différente).<br><br>" +
+                "(l'APK officiel seul ne peut pas mettre à jour Lite, signature différente).<br><br>" +
                 (u.releaseNotes?.let {{ renderReleaseNotes(it) }} ?: "")""",
 )
 patch(
@@ -232,7 +256,7 @@ if m:
     bg.write_text(text.replace(m.group(0), f"def ourGmsVersionCode = {int(m.group(1)) + offset} // Lite {LITE_VERSION} offset"))
     print("Lite versionCode offset", offset)
 else:
-    print("SKIP versionCode anchor missing")
+    require("versionCode anchor", False)
 
 # 9. Lite 8.5 (Lucas screenshots 25 Dec 2026):
 # - App settings: remove Noir pur / Effet de flou rows, both forced ON;
@@ -250,11 +274,15 @@ _t = _prefs.read_text()
 _t = _t.replace('android:layout="@layout/preference_material_top"','android:layout="@layout/preference_material_single"',1)
 for _key in ("pref_pure_black","pref_blur_effect","pref_hide_launcher_icon"):
     _t = _re2.sub(r'\s*<SwitchPreferenceCompat[^>]*android:key="'+_key+r'"[^>]*/>', '', _t, flags=_re2.S)
-_prefs.write_text(_t); print("Lite 8.5 app settings: Langue single rounded, Noir pur/Flou/icon rows removed")
+_prefs.write_text(_t)
+require("app settings rows removed (Noir pur/Flou/icon)",
+        all(k not in _t for k in ("pref_pure_black", "pref_blur_effect", "pref_hide_launcher_icon"))
+        and "preference_material_single" in _t)
 _theme = root / "play-services-core/src/main/kotlin/org/microg/gms/ui/ThemeOption.kt"
 _tt = _theme.read_text()
 _tt = _re2.sub(r"fun getEnabled\(context: Context\): Set<ThemeOption> = try \{.*?\} catch \(e: Exception\) \{.*?\n        \}\n", "fun getEnabled(context: Context): Set<ThemeOption> = entries.toSet() // Lite: Noir pur + Effet de flou always ON, rows removed", _tt, flags=_re2.S)
-_theme.write_text(_tt); print("Lite ThemeOption forced ON")
+_theme.write_text(_tt)
+require("ThemeOption forced ON (Noir pur + Effet de flou)", "entries.toSet()" in _tt)
 patch(manifest,
       'android:name="org.microg.gms.ui.SettingsActivityInfo"\n            android:enabled="${infoEntryEnabled}"',
       'android:name="org.microg.gms.ui.SettingsActivityInfo"\n            android:enabled="false"')
@@ -270,7 +298,7 @@ if "morpheEntryDestinationId" not in _ms:
     _ms = _ms.replace("import androidx.appcompat.widget.Toolbar;",
                       "import androidx.activity.OnBackPressedCallback;\nimport androidx.appcompat.widget.Toolbar;",1)
     _anchor = "    private AppBarConfiguration appBarConfiguration;"
-    assert _anchor in _ms
+    assert _anchor in _ms, "ancre MainSettingsActivity disparue (casse upstream)"
     _ms = _ms.replace(_anchor, _anchor + """
     // Lite: opened from Morphe Manager Extended -> Back returns straight there.
     private int morpheEntryDestinationId = 0;
@@ -320,12 +348,12 @@ if "morpheEntryDestinationId" not in _ms:
     }
 """,1)
     _a2 = "        showDialogIfNeeded();\n        LauncherEntries.sync(this);"
-    assert _a2 in _ms
+    assert _a2 in _ms, "ancre showDialogIfNeeded/LauncherEntries disparue (casse upstream)"
     _ms = _ms.replace(_a2, _a2 + "\n        setupMorpheReturn();",1)
     _old_up = """    public boolean onSupportNavigateUp() {
         return NavigationUI.navigateUp(getNavController(), appBarConfiguration) || super.onSupportNavigateUp();
     }"""
-    assert _old_up in _ms
+    assert _old_up in _ms, "ancre onSupportNavigateUp disparue (casse upstream)"
     _ms = _ms.replace(_old_up, """    public boolean onSupportNavigateUp() {
         if (morpheReturnMode()) return handleMorpheBack();
         return NavigationUI.navigateUp(getNavController(), appBarConfiguration) || super.onSupportNavigateUp();
@@ -348,12 +376,12 @@ if "com.albatrozx.microg_re_lite.ROLE" not in _mt:
         <meta-data android:name="com.albatrozx.microg_re_lite.COMPANION_FOR" android:value="morphe-manager-extended" />
         <meta-data android:name="com.albatrozx.microg_re_lite.API_VERSION" android:value="1" />
 """
-    assert "</application>" in _mt
+    assert "</application>" in _mt, "ancre </application> disparue (casse upstream)"
     _mt = _mt.replace("</application>", _meta + "    </application>", 1)
     # android:description sur <application> si absent
     import re as _re3
     _m = _re3.search(r"<application\b[^>]*>", _mt, flags=_re3.S)
-    assert _m
+    assert _m, "balise <application> introuvable (casse upstream)"
     if "android:description" not in _m.group(0):
         _tag = _m.group(0).replace("<application", '<application\n        android:description="@string/gms_app_description"', 1)
         _mt = _mt[:_m.start()] + _tag + _mt[_m.end():]
@@ -365,4 +393,13 @@ patch(
 )
 print("Lite 8.6 patch done")
 
+require("add-on meta-data complete",
+        all(s in (root / manifest).read_text() for s in (
+            "com.albatrozx.microg_re_lite.ROLE",
+            "com.albatrozx.microg_re_lite.COMPANION_FOR",
+            "com.albatrozx.microg_re_lite.API_VERSION", "gms_app_description")))
+require("no libpot.so left", not list(root.glob("**/libpot.so")))
+if FAILURES:
+    print(f"ERREUR : {len(FAILURES)} patch(s) Lite en échec, publication interdite : {FAILURES}", file=sys.stderr)
+    raise SystemExit(1)
 print("Lite public patch done, version", LITE_VERSION)

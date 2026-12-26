@@ -3,17 +3,20 @@ on:
   workflow_dispatch:
     inputs:
       lite_version:
-        description: "Lite version (empty = auto)"
+        description: "Version Lite forcée (vide = automatique, sans rebuild si déjà publiée)"
         required: false
         type: string
   schedule:
-    # Daily: if a new stable official MicroG RE exists, reapply Lite patches,
-    # sign and publish automatically.
+    # Quotidien : si une nouvelle MicroG RE officielle stable existe, les
+    # patchs Lite sont réappliqués, signés et publiés automatiquement.
+    # Base inchangée : aucun rebuild, aucun asset remplacé.
     - cron: "17 5 * * *"
   push:
     branches: [main]
     paths:
       - "patch-microg-lite.py"
+      - "plan-lite-release.py"
+      - "verify-lite-patches.py"
       - ".github/workflows/build-microg-lite.yml"
       - "VERSION"
 concurrency:
@@ -34,39 +37,33 @@ jobs:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
           INPUT_VERSION: ${{ inputs.lite_version }}
         run: |
-          UPSTREAM=$(gh api "repos/MorpheApp/MicroG-RE/releases/latest" --jq ".tag_name")
-          BASE=${UPSTREAM#v}
-          CURRENT=$(cat VERSION)
-          JSON_BASE=$(python3 -c "import json;print(json.load(open('lite-release.json')).get('base_version',''))")
-          if [ -n "$INPUT_VERSION" ]; then
-            LITE="$INPUT_VERSION"
-          elif [ "$BASE" != "$JSON_BASE" ] && [ -n "$JSON_BASE" ]; then
-            LITE=$(python3 -c "v='$CURRENT'.split('.');print(v[0]+'.'+str(int(v[1])+1))")
+          # releases/latest exclut préversions et brouillons : stable seulement.
+          UPSTREAM_TAG=$(gh api "repos/MorpheApp/MicroG-RE/releases/latest" --jq ".tag_name")
+          export UPSTREAM_TAG
+          LITE=$(python3 plan-lite-release.py --lite-only)
+          if gh release view "lite-v$LITE" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            RELEASE_EXISTS=true
           else
-            LITE="$CURRENT"
+            RELEASE_EXISTS=false
           fi
-          NEEDED=true
-          if [ "${{ github.event_name }}" = "schedule" ] && [ "$BASE" = "$JSON_BASE" ]; then
-            NEEDED=false
-          fi
-          if gh release view "lite-v$LITE" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 && [ "$BASE" = "$JSON_BASE" ] && [ "${{ github.event_name }}" = "schedule" ]; then
-            NEEDED=false
-          fi
-          echo "upstream=$UPSTREAM" >> "$GITHUB_OUTPUT"
-          echo "lite_version=$LITE" >> "$GITHUB_OUTPUT"
-          echo "build_needed=$NEEDED" >> "$GITHUB_OUTPUT"
-          echo "MicroG RE Lite $LITE based on official MicroG RE $UPSTREAM, build_needed=$NEEDED"
+          export RELEASE_EXISTS
+          python3 plan-lite-release.py | tee plan.txt
+          grep -E '^(upstream|lite_version|build_needed)=' plan.txt >> "$GITHUB_OUTPUT"
   build:
+    # Compilation sans aucun secret : le code upstream ne voit jamais la clé.
     needs: prepare
     if: needs.prepare.outputs.build_needed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Clone upstream latest stable official
-        run: git clone --filter=blob:none --branch "${{ needs.prepare.outputs.upstream }}" https://github.com/MorpheApp/MicroG-RE.git upstream
+      - name: Cloner la dernière MicroG RE officielle stable
+        env:
+          UPSTREAM_TAG: ${{ needs.prepare.outputs.upstream }}
+        run: git clone --depth 1 --filter=blob:none --branch "$UPSTREAM_TAG" https://github.com/MorpheApp/MicroG-RE.git upstream
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -76,46 +73,40 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: microg-re-lite-${{ needs.prepare.outputs.upstream }}-${{ hashFiles('patch-microg-lite.py') }}-${{ github.run_id }}
+          # Clé stable (sans run_id) : cache réellement réutilisé d'un run à
+          # l'autre, invalidé quand la base ou les patchs changent.
+          key: microg-re-lite-${{ needs.prepare.outputs.upstream }}-${{ hashFiles('patch-microg-lite.py', 'verify-lite-patches.py') }}
           restore-keys: |
             microg-re-lite-${{ needs.prepare.outputs.upstream }}-
             microg-re-lite-
-      - name: Apply Lite patches
+      - name: Appliquer et vérifier les patchs Lite
         env:
           LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
         run: |
           python3 patch-microg-lite.py upstream | tee patch.log
-          ! grep -q "^SKIP" patch.log
-          grep -q "Lite: no Huawei button" upstream/play-services-core/src/main/java/org/microg/gms/auth/login/AssistantActivity.java
-          grep -q "Lite: HMS Maps not compiled" upstream/play-services-core/build.gradle
-          ! grep -q "implementation project(':play-services-maps-core-hms')" upstream/play-services-core/build.gradle
-          test "$(grep -c 'action android:name="android.intent.action.APPLICATION_PREFERENCES"' upstream/play-services-core/src/main/AndroidManifest.xml)" = "1"
-          grep -A1 'SettingsActivityLauncher' upstream/play-services-core/src/main/AndroidManifest.xml | grep -q 'android:enabled="false"'
-          grep -q 'always invisible, no icon option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/AppSettingsFragment.kt
-          grep -q '>MicroG RE Lite</string>' upstream/play-services-core/src/main/res/values/strings.xml
-          grep -q 'com.albatrozx.microg_re_lite.ROLE' upstream/play-services-core/src/main/AndroidManifest.xml
-          grep -q 'gms_app_description' upstream/play-services-core/src/main/AndroidManifest.xml
-          grep -q 'Lite: stable official releases only, no prerelease option' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
-          grep -q 'raw.githubusercontent.com/AlbatrozX/MicroG-RE-Lite/main/lite-release.json' upstream/play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
-          test -z "$(find upstream -name libpot.so)"
-          ! grep -R -q 'microg_token\|X-Morphe-Key\|loadLibrary("pot")' upstream/play-services-core/src/main --include='*.kt'
-      - name: Compile MicroG RE Lite noicon arm64
+          python3 verify-lite-patches.py upstream
+      - name: Compiler MicroG RE Lite invisible arm64
         working-directory: upstream
         env:
           GRADLE_MICROG_VERSION_WITHOUT_GIT: "1"
         run: ./gradlew --no-daemon --max-workers=2 --build-cache :play-services-core:assembleDefaultRelease -PnoIcon=true -Pabi=arm64-v8a --console=plain
-      - name: Collect unsigned APK
+      - name: Collecter l'APK non signée
+        env:
+          LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
         run: |
-          APK=$(find upstream/play-services-core/build/outputs -name '*.apk' | head -1)
-          cp "$APK" "MicroG-RE-Lite-${{ needs.prepare.outputs.lite_version }}-unsigned.apk"
+          mapfile -t APKS < <(find upstream/play-services-core/build/outputs -name '*.apk')
+          test "${#APKS[@]}" = "1"
+          cp "${APKS[0]}" "MicroG-RE-Lite-$LITE_VERSION-unsigned.apk"
           python3 - <<'PY'
-          import zipfile, glob
+          import glob, zipfile
           apk = glob.glob("MicroG-RE-Lite-*-unsigned.apk")[0]
           names = zipfile.ZipFile(apk).namelist()
           libs = [n for n in names if n.startswith("lib/")]
           print("libs:", libs)
-          assert not any("libpot" in n for n in libs), "closed libpot present"
-          assert not any("hms" in n.lower() for n in libs), "HMS native lib present"
+          assert libs, "aucune librairie native"
+          assert all(n.startswith("lib/arm64-v8a/") for n in libs), "ABI non arm64 présente"
+          assert not any("libpot" in n for n in libs), "libpot fermée présente"
+          assert not any("hms" in n.lower() for n in libs), "librairie native HMS présente"
           PY
       - uses: actions/upload-artifact@v4
         with:
@@ -123,6 +114,8 @@ jobs:
           path: MicroG-RE-Lite-*-unsigned.apk
           retention-days: 3
   sign-release:
+    # Signature isolée : aucun code upstream exécuté ici, secrets de
+    # l'environnement release seulement, certificat vérifié avant publication.
     needs: [prepare, build]
     if: needs.prepare.outputs.build_needed == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -135,7 +128,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: microg-re-lite-unsigned
-      - name: Sign with the stable Lite key (environment secrets only)
+      - name: Signer avec la clé Lite stable (secrets d'environnement seulement)
         env:
           LITE_KEYSTORE_BASE64: ${{ secrets.LITE_KEYSTORE_BASE64 }}
           LITE_KEYSTORE_PASSWORD: ${{ secrets.LITE_KEYSTORE_PASSWORD }}
@@ -154,12 +147,13 @@ jobs:
             --out "MicroG-RE-Lite-$LITE_VERSION.apk" "MicroG-RE-Lite-$LITE_VERSION-unsigned.apk"
           rm -f "$RUNNER_TEMP/lite.keystore" "MicroG-RE-Lite-$LITE_VERSION-unsigned.apk"
           "$APKSIGNER" verify --verbose --print-certs "MicroG-RE-Lite-$LITE_VERSION.apk" | tee verify.txt
-          grep -qi "9421d43c" verify.txt
+          grep -qi "SHA-256 digest: 9421d43c" verify.txt
           sha256sum "MicroG-RE-Lite-$LITE_VERSION.apk" > SHA256SUMS.txt
           cat SHA256SUMS.txt
-      - name: Publish release and update feed
+      - name: Publier la release et le feed OTA
         env:
           GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
           LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
           UPSTREAM: ${{ needs.prepare.outputs.upstream }}
         run: |
@@ -167,6 +161,7 @@ jobs:
           APK="MicroG-RE-Lite-$LITE_VERSION.apk"
           SIZE=$(stat -c%s "$APK")
           SHA=$(cut -d' ' -f1 SHA256SUMS.txt)
+          export BASE APK SIZE SHA
           cat > notes.md <<EOF
           # Français
 
@@ -195,31 +190,73 @@ jobs:
           Prepared with the help of an AI and tested by myself.
           EOF
           if gh release view "lite-v$LITE_VERSION" >/dev/null 2>&1; then
+            # Remplacement d'asset seulement en réparation de feed (nouvelle
+            # base) ou en lancement manuel forcé, jamais sur un simple push.
+            if [ "$EVENT_NAME" = "push" ]; then
+              echo "Release lite-v$LITE_VERSION déjà publiée : remplacement refusé sur push."
+              exit 1
+            fi
             gh release upload "lite-v$LITE_VERSION" "$APK" SHA256SUMS.txt --clobber
             gh release edit "lite-v$LITE_VERSION" --title "MicroG RE Lite $LITE_VERSION" --notes-file notes.md
           else
             gh release create "lite-v$LITE_VERSION" "$APK" SHA256SUMS.txt --title "MicroG RE Lite $LITE_VERSION" --notes-file notes.md
           fi
-          python3 - <<PY
-          import json
+          python3 - <<'PY'
+          import json, os
+          lite = os.environ["LITE_VERSION"]
+          base = os.environ["BASE"]
+          apk = os.environ["APK"]
           data = {
-              "version": "$LITE_VERSION",
-              "base_version": "$BASE",
-              "description": "MicroG RE Lite $LITE_VERSION, basée sur MicroG RE officielle v$BASE. Mise à jour signée depuis GitHub.",
+              "version": lite,
+              "base_version": base,
+              "description": f"MicroG RE Lite {lite}, basée sur MicroG RE officielle v{base}. Mise à jour signée depuis GitHub.",
               "assets": [{
-                  "name": "$APK",
-                  "download_url": "https://github.com/$GITHUB_REPOSITORY/releases/download/lite-v$LITE_VERSION/$APK",
-                  "size": $SIZE,
-                  "sha256": "$SHA"
-              }]
+                  "name": apk,
+                  "download_url": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/releases/download/lite-v{lite}/{apk}",
+                  "size": int(os.environ["SIZE"]),
+                  "sha256": os.environ["SHA"],
+              }],
           }
+          assert len(data["assets"][0]["sha256"]) == 64
+          assert data["assets"][0]["size"] > 0
           open("lite-release.json", "w").write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
-          open("VERSION", "w").write("$LITE_VERSION\n")
+          open("VERSION", "w").write(lite + "\n")
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add lite-release.json VERSION SHA256SUMS.txt
           if ! git diff --cached --quiet; then
             git commit -m "MicroG RE Lite $LITE_VERSION based on official MicroG RE v$BASE [skip ci]"
+            # main a pu avancer (docs) pendant la compilation : rebaser le
+            # commit feed au lieu d'échouer après publication de la release.
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
+          fi
+  notify-failure:
+    # Échec visible : les e-mails GitHub de Lucas sont coupés au maximum,
+    # donc une issue (unique, commentée ensuite) signale la casse du bot.
+    needs: [prepare, build, sign-release]
+    if: always() && contains(needs.*.result, 'failure')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Ouvrir ou commenter l'issue d'échec du bot
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          UPSTREAM: ${{ needs.prepare.outputs.upstream }}
+          LITE_VERSION: ${{ needs.prepare.outputs.lite_version }}
+        run: |
+          TITLE="Bot MicroG RE Lite en échec : aucune publication cassée, à corriger"
+          BODY="Le bot MicroG RE Lite a échoué (événement : $EVENT_NAME, base officielle : ${UPSTREAM:-inconnue}, version Lite visée : ${LITE_VERSION:-inconnue}). Rien n'a été publié. Détails : $RUN_URL"
+          EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "Bot MicroG RE Lite en échec in:title" --json number --jq ".[0].number // empty")
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body "$BODY"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$BODY"
           fi
