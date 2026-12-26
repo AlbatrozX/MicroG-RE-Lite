@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://albatrozx.github.io/MicroG-RE-Lite/sitemap.xml
