@@ -81,6 +81,11 @@ check("meta-data add-on ROLE/COMPANION_FOR/API_VERSION",
           "com.albatrozx.microg_re_lite.ROLE",
           "com.albatrozx.microg_re_lite.COMPANION_FOR",
           "com.albatrozx.microg_re_lite.API_VERSION")))
+check("COMPANION_FOR Patch Manager Extended + ancien alias",
+      'COMPANION_FOR" android:value="patch-manager-extended"' in manifest
+      and 'COMPANION_FOR_ALIAS" android:value="morphe-manager-extended"' in manifest)
+check("description Patch Manager Extended",
+      "Patch Manager Extended" in strings and "de Morphe Manager Extended" not in strings)
 check("description add-on (manifest + string)",
       "gms_app_description" in manifest and 'name="gms_app_description"' in strings)
 check("nom d'application MicroG RE Lite", ">MicroG RE Lite</string>" in strings)
@@ -90,10 +95,10 @@ check("lignes Noir pur / Effet de flou absentes",
 check("Noir pur + Effet de flou forcés activés",
       "entries.toSet()" in theme and "Lite: Noir pur + Effet de flou always ON" in theme)
 check("Langue en bloc arrondi unique", "preference_material_single" in app_settings_xml)
-# Retour direct vers Morphe Manager Extended.
+# Retour direct vers Patch Manager Extended.
 check("retour Manager (DUO_RETURN + fermeture Lite)",
       "com.albatrozx.morpheextendedduo.DUO_RETURN" in main_settings
-      and "returnToMorphe" in main_settings and "finishAndRemoveTask" in main_settings)
+      and "returnToManager" in main_settings and "finishAndRemoveTask" in main_settings)
 # Updater : stable seulement, feed Lite, texte à jour exact en 3 paragraphes dynamiques.
 check("stable seulement, pas d'option préversion",
       "Lite: stable official releases only, no prerelease option" in updater
@@ -113,6 +118,23 @@ check("comparaison des versions Lite (pas la base officielle)",
       bool(re.search(r'compareVersions\(version, "\d+\.\d+"\)', updater)))
 check("accents français dans les notes de mise à jour",
       "Mettre à jour télécharge" in updater and "mettre a jour" not in updater)
+# Licences et origine dans l'application (8.7).
+about = read(f"{CORE}/java/org/microg/gms/ui/AboutFragment.java")
+settings_fragment = read(f"{CORE}/kotlin/org/microg/gms/ui/SettingsFragment.kt")
+check("licences in-app : Lite AlbatrozX, base officielle, microG, Patch Manager",
+      all(s in about for s in (
+          "MicroG RE Lite", "AlbatrozX", "Patch Manager Extended",
+          "MicroG RE (base officielle)", "microG GmsCore",
+          "libpot.so fermé exclu", "Apache License 2.0")))
+check("titre À propos Lite + licences (EN et FR)",
+      "About MicroG RE Lite — licences" in strings
+      and "À propos de MicroG RE Lite — licences" in strings_fr
+      and "Licences, origine et bibliothèques utilisées (AlbatrozX)" in strings)
+check("lien GitHub des réglages vers le dépôt Lite AlbatrozX",
+      "https://github.com/AlbatrozX/MicroG-RE-Lite" in settings_fragment
+      and "Code source MicroG RE Lite (AlbatrozX)" in strings_fr)
+check("texte de mise à jour : Patch Manager Extended par AlbatrozX",
+      "application complémentaire de Patch Manager Extended, par AlbatrozX" in updater)
 # PoToken Morphe fermé exclu.
 check("aucun libpot.so dans l'arbre", not list(root.glob("**/libpot.so")))
 check("stub PoToken Lite présent", "Lite stub" in remote_service)
