@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Vérifie qu'un arbre MicroG RE patché Lite respecte toutes les règles Lucas.
+"""Vérifie qu'un arbre MicroG RE patché Lite respecte toutes les règles AlbatrozX.
 
 Usage : python3 verify-lite-patches.py <racine upstream patchée>
 Code de sortie 1 si un seul point manque : le bot ne compile ni ne publie

@@ -81,7 +81,7 @@ La mise à jour intégrée télécharge l'APK signée publiée dans les [release
 
 - [MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE) — MicroG RE, base de cette version Lite.
 - [microg/GmsCore](https://github.com/microg/GmsCore) — microG, projet d'origine.
-- Version Lite 8.6 préparée et publiée par Lucas Soboul (AlbatrozX).
+- Version Lite 8.6 préparée et publiée par AlbatrozX.
 
 Projet indépendant, non affilié à Morphe, microG, Google ou YouTube. Les noms cités servent uniquement à décrire l'origine du logiciel.
 
@@ -89,7 +89,7 @@ Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## Licence
 
-Apache-2.0 — voir [LICENSE](LICENSE) et [NOTICE-LITE.md](NOTICE-LITE.md). Le code d'origine reste sous la licence Apache-2.0 de microG / MicroG RE ; gardez les mentions d'origine et le nom de Lucas Soboul (AlbatrozX) pour la partie Lite. `libpot.so` et l'API de jetons Morphe ne sont **pas** couverts par Apache-2.0 et ne sont pas inclus ici.
+Apache-2.0 — voir [LICENSE](LICENSE) et [NOTICE-LITE.md](NOTICE-LITE.md). Le code d'origine reste sous la licence Apache-2.0 de microG / MicroG RE ; gardez les mentions d'origine et le nom de AlbatrozX pour la partie Lite. `libpot.so` et l'API de jetons Morphe ne sont **pas** couverts par Apache-2.0 et ne sont pas inclus ici.
 
 ---
 
@@ -101,11 +101,24 @@ MicroG RE Lite déclare son rôle d'application complémentaire dans son APK : m
 ## Installation simple et sécurité (débutants)
 
 - **Android 10 et plus récent** sont pris en charge (l'application demande au minimum une version plus ancienne, donc Android 10+ fonctionne).
-- Téléchargez l'APK **uniquement** depuis les releases GitHub de Lucas Soboul (AlbatrozX) : Morphe Manager Extended et MicroG RE Lite se mettent à jour depuis leurs dépôts GitHub respectifs, liés entre eux par la passerelle Paramètres MicroG intégrée.
+- Téléchargez l'APK **uniquement** depuis les releases GitHub de AlbatrozX : Morphe Manager Extended et MicroG RE Lite se mettent à jour depuis leurs dépôts GitHub respectifs, liés entre eux par la passerelle Paramètres MicroG intégrée.
 - Android peut afficher « source inconnue » ou un avertissement Play Protect : c'est normal pour une application installée hors Play Store. Aucun contournement n'est fait : Android garde ses avertissements et vous confirmez chaque installation.
-- Vérifiez l'empreinte **SHA-256** publiée avec chaque release et la signature stable de Lucas avant d'installer un fichier venu d'ailleurs. Ne téléchargez jamais ces applications depuis un site tiers.
+- Vérifiez l'empreinte **SHA-256** publiée avec chaque release et la signature stable de AlbatrozX avant d'installer un fichier venu d'ailleurs. Ne téléchargez jamais ces applications depuis un site tiers.
 - Projet indépendant et non officiel, sans affiliation avec Morphe, microG, Google ou YouTube. Licences des projets d'origine respectées (voir LICENSE / NOTICE). Aucun YouTube patché n'est intégré ni distribué.
 - Parcours débutant : « Tout préparer automatiquement » guide la première installation, la version recommandée est sélectionnée automatiquement, le téléchargement se fait dans l'application (fenêtre guidée) et le fichier téléchargé est repris automatiquement pour continuer le patch.
+
+
+## Écosystème simple pour débutants
+
+1. Installe d'abord Morphe Manager Extended depuis ses releases GitHub AlbatrozX.
+2. Ouvre-le et appuie sur « Tout préparer automatiquement » : il te guide pour MicroG RE Lite, sans PotHelper par défaut.
+3. Choisis l'application à patcher, laisse la version recommandée, télécharge le fichier original sans l'installer, puis reviens patcher.
+4. Si YouTube dit que MicroG n'est pas recommandé et que l'écran confirme bien MicroG RE Lite installé depuis Extended, appuie sur « Ignorer ». Sinon, ne désinstalle rien et reviens dans Extended.
+5. Ne désactive jamais Play Protect. Si Android bloque un fichier comme nuisible, arrête-toi, supprime-le et retélécharge-le depuis GitHub AlbatrozX.
+
+Projet indépendant, non affilié à Morphe, microG, ReVanced, Google ou YouTube. Le nom Morphe reste utilisé de façon descriptive pour indiquer la base ; un renommage complet reste une décision d'AlbatrozX à valider. `libpot.so` et l'API PoToken Morphe sont fermés et absents de Lite : la lecture peut bufferiser ou s'arrêter, le MicroG officiel reste l'option PoToken complète. Base MicroG 8.0.0 : présence des correctifs de sécurité microG 0.3.19 non confirmée, préfère l'officiel à jour pour un usage sensible.
+
+Certificat de signature AlbatrozX (Manager et Lite) : `9421d43c86a4497bdd3b3d9fe89dcee35f39b18195b31ea5ad16621e31c7af5e`.
 
 # English
 
@@ -190,7 +203,7 @@ The built-in updater downloads the signed APK published in this repository's [Gi
 
 - [MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE) — MicroG RE, the base of this Lite version.
 - [microg/GmsCore](https://github.com/microg/GmsCore) — microG, the original project.
-- Lite version 8.6 prepared and published by Lucas Soboul (AlbatrozX).
+- Lite version 8.6 prepared and published by AlbatrozX.
 
 Independent project, not affiliated with Morphe, microG, Google or YouTube. Names are mentioned only to describe the software's origin.
 
@@ -198,17 +211,30 @@ Prepared with the help of an AI and tested by myself.
 
 ## Licence
 
-Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE-LITE.md](NOTICE-LITE.md). The original code stays under the microG / MicroG RE Apache-2.0 licence; keep the origin notices and the name of Lucas Soboul (AlbatrozX) for the Lite part. `libpot.so` and the Morphe token API are **not** covered by Apache-2.0 and are not included here.
+Apache-2.0 — see [LICENSE](LICENSE) and [NOTICE-LITE.md](NOTICE-LITE.md). The original code stays under the microG / MicroG RE Apache-2.0 licence; keep the origin notices and the name of AlbatrozX for the Lite part. `libpot.so` and the Morphe token API are **not** covered by Apache-2.0 and are not included here.
 
 ## Easy install and safety (beginners)
 
 - **Android 10 and newer** are supported (the app's minimum is older, so Android 10+ works).
-- Download the APK **only** from Lucas Soboul's (AlbatrozX) GitHub releases: Morphe Manager Extended and MicroG RE Lite update from their respective GitHub repositories, linked by the built-in MicroG settings gateway.
+- Download the APK **only** from AlbatrozX's GitHub releases: Morphe Manager Extended and MicroG RE Lite update from their respective GitHub repositories, linked by the built-in MicroG settings gateway.
 - Android may show an "unknown source" or Play Protect warning: this is normal outside the Play Store. Nothing is bypassed: Android keeps its warnings and you confirm every install.
-- Check the **SHA-256** fingerprint published with each release and Lucas's stable signature before installing a file from anywhere else. Never download these apps from a third-party site.
+- Check the **SHA-256** fingerprint published with each release and AlbatrozX's stable signature before installing a file from anywhere else. Never download these apps from a third-party site.
 - Independent unofficial project, not affiliated with Morphe, microG, Google or YouTube. Upstream licences are respected (see LICENSE / NOTICE). No patched YouTube is bundled or distributed.
 - Beginner flow: "Tout préparer automatiquement" guides first install, the recommended version is selected automatically, downloading happens inside the app (guided window) and the downloaded file is picked up automatically to continue patching.
 
 ### Add-on declaration (since Lite 8.6)
 
 MicroG RE Lite declares its companion-app role inside its APK: meta-data `com.albatrozx.microg_re_lite.ROLE = companion-gms-service`, `COMPANION_FOR = morphe-manager-extended`, `API_VERSION = 1`, plus an Android description. No official generic Android companion/add-on flag exists: this is purely informative, with no permission and no system behaviour changed. Morphe Manager Extended reads this declaration in its “Add-on information” drawer. Trust remains the package and certificate.
+
+
+## Simple beginner ecosystem
+
+1. Install Morphe Manager Extended first from AlbatrozX GitHub releases.
+2. Open it and tap the automatic preparation button: it guides MicroG RE Lite setup, without PotHelper by default.
+3. Choose the app to patch, keep the recommended version, download the original file without installing it, then return to patch.
+4. If YouTube says MicroG is not recommended and the screen confirms MicroG RE Lite installed from Extended, tap Ignore. Otherwise, uninstall nothing and return to Extended.
+5. Never disable Play Protect. If Android blocks a file as harmful, stop, delete it and download it again from AlbatrozX GitHub.
+
+Independent project, not affiliated with Morphe, microG, ReVanced, Google or YouTube. The Morphe name is descriptive of the base; a full rename remains AlbatrozX's decision to validate. Closed `libpot.so` and the Morphe PoToken API are absent from Lite: playback may buffer or stop, official MicroG remains the complete PoToken option. MicroG 8.0.0 base: microG 0.3.19 security fixes are not confirmed present, prefer up-to-date official MicroG for sensitive use.
+
+AlbatrozX signing certificate (Manager and Lite): `9421d43c86a4497bdd3b3d9fe89dcee35f39b18195b31ea5ad16621e31c7af5e`.

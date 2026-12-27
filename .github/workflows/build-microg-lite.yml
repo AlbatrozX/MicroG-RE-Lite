@@ -174,7 +174,7 @@ jobs:
           - Signature différente de l'officiel Morphe : les applications patchées officielles peuvent dire MicroG non recommandé.
           - SHA-256 : \`$SHA\`
 
-          Préparé avec l'aide d'une IA et testé par moi-même.
+          Modifications établies préparées avec l'aide d'une IA et testées par AlbatrozX ; cette version a été compilée et publiée automatiquement après contrôles du bot.
 
           # English
 
@@ -187,7 +187,7 @@ jobs:
           - Signature differs from official Morphe: officially patched apps may report MicroG as not recommended.
           - SHA-256: \`$SHA\`
 
-          Prepared with the help of an AI and tested by myself.
+          Established modifications prepared with the help of an AI and tested by AlbatrozX; this version was built and published automatically after bot checks.
           EOF
           if gh release view "lite-v$LITE_VERSION" >/dev/null 2>&1; then
             # Remplacement d'asset seulement en réparation de feed (nouvelle
@@ -224,7 +224,16 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lite-release.json VERSION SHA256SUMS.txt
+          python3 - <<'PY2'
+          import os,pathlib,re,datetime
+          lite=os.environ['LITE_VERSION'];base=os.environ['BASE'];today=datetime.date.today().isoformat()
+          for f in ['README.md','index.html','NOTICE-LITE.md','SECURITY.md']:
+           p=pathlib.Path(f);txt=p.read_text();txt=re.sub(r'(MicroG RE Lite )\d+\.\d+',r'\g<1>'+lite,txt);txt=re.sub(r'(base[^0-9]{0,20})\d+\.\d+\.\d+',r'\g<1>'+base,txt,flags=re.I);p.write_text(txt)
+          c=pathlib.Path('CHANGELOG.md');txt=c.read_text()
+          if f'## {lite}' not in txt:c.write_text(f"# Français\n\n## {lite} — {today}\n\n- Mise à jour automatique vers MicroG RE officielle v{base}, patchs Lite réappliqués et contrôles réussis.\n\n# English\n\n## {lite} — {today}\n\n- Automatic update to official MicroG RE v{base}, Lite patches reapplied and checks passed.\n\n"+txt)
+          s=pathlib.Path('sitemap.xml');s.write_text(re.sub(r'<lastmod>[^<]+</lastmod>',f'<lastmod>{today}</lastmod>',s.read_text()))
+          PY2
+          git add lite-release.json VERSION SHA256SUMS.txt README.md index.html CHANGELOG.md NOTICE-LITE.md SECURITY.md sitemap.xml
           if ! git diff --cached --quiet; then
             git commit -m "MicroG RE Lite $LITE_VERSION based on official MicroG RE v$BASE [skip ci]"
             # main a pu avancer (docs) pendant la compilation : rebaser le
@@ -234,7 +243,7 @@ jobs:
             git push origin HEAD:main
           fi
   notify-failure:
-    # Échec visible : les e-mails GitHub de Lucas sont coupés au maximum,
+    # Échec visible : les e-mails GitHub de AlbatrozX sont coupés au maximum,
     # donc une issue (unique, commentée ensuite) signale la casse du bot.
     needs: [prepare, build, sign-release]
     if: always() && contains(needs.*.result, 'failure')

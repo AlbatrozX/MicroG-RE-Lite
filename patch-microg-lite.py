@@ -258,7 +258,7 @@ if m:
 else:
     require("versionCode anchor", False)
 
-# 9. Lite 8.5 (Lucas screenshots 25 Dec 2026):
+# 9. Lite 8.5 (AlbatrozX screenshots 25 Dec 2026):
 # - App settings: remove Noir pur / Effet de flou rows, both forced ON;
 #   Langue alone in General with full rounded single layout.
 # - App-info: hide Ouvrir (INFO alias disabled + LauncherEntries never

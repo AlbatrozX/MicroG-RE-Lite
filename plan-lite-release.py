@@ -19,7 +19,7 @@ Règles :
   - nouvelle base stable officielle : version Lite mineure +1, build.
   - VERSION augmentée sans release correspondante : build.
   - workflow_dispatch avec version explicite : build forcé (remplacement
-    volontaire assumé par Lucas).
+    volontaire assumé par AlbatrozX).
   - préversions officielles refusées : stable seulement.
 """
 import json

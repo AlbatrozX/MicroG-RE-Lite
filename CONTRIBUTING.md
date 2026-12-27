@@ -18,7 +18,7 @@ Issues et discussions bienvenues, en français ou en anglais. Préparé avec l'a
 - Une modification = un sujet clair ; décrivez ce qui a été testé, sur quel appareil arm64.
 - Les problèmes du code d'origine peuvent aussi relever de l'amont : [MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE), [microg/GmsCore](https://github.com/microg/GmsCore).
 
-© 2026 Lucas Soboul (AlbatrozX) pour la partie Lite.
+© 2026 AlbatrozX pour la partie Lite.
 
 ---
 
@@ -42,4 +42,4 @@ Issues and discussions welcome, in French or English. Prepared with the help of 
 - One change = one clear topic; describe what was tested, on which arm64 device.
 - Problems in the original code may also belong upstream: [MorpheApp/MicroG-RE](https://github.com/MorpheApp/MicroG-RE), [microg/GmsCore](https://github.com/microg/GmsCore).
 
-© 2026 Lucas Soboul (AlbatrozX) for the Lite part.
+© 2026 AlbatrozX for the Lite part.
