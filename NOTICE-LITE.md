@@ -6,7 +6,7 @@ Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## Origine
 
-- **MicroG RE Lite 8.6** est une variante Lite allégée, préparée et publiée par **Lucas Soboul (AlbatrozX)**, basée sur **MicroG RE officielle 8.0.0**.
+- **MicroG RE Lite 8.7** est une variante Lite allégée, préparée et publiée par **Lucas Soboul (AlbatrozX)**, basée sur **MicroG RE officielle 8.0.0**.
 - MicroG RE : Copyright 2026 Morphe — https://github.com/MorpheApp/MicroG-RE
 - Basé sur microG GmsCore : Copyright 2013-2025 microG Project Team — https://github.com/microg/GmsCore
 
@@ -22,7 +22,7 @@ Le code est sous licence **Apache-2.0** : voir [LICENSE](LICENSE), copie de la l
 
 ## Différences Lite
 
-Bouton « Huawei » de connexion retiré, HMS Maps non compilé, variante invisible noicon arm64, signature propre différente du certificat officiel Morphe (un YouTube patché officiel peut dire « pas recommandé », aucun contournement de signature), mise à jour intégrée téléchargeant l'APK signée depuis les releases GitHub de ce dépôt.
+Bouton « Huawei » de connexion retiré, HMS Maps non compilé, variante invisible noicon arm64, signature propre différente du certificat officiel Morphe (un YouTube patché officiel peut dire « pas recommandé », aucun contournement de signature), application complémentaire de Patch Manager Extended (ancien nom : Morphe Manager Extended, alias conservé dans l’APK), licences et origine visibles dans la page « À propos » de l’application, mise à jour intégrée téléchargeant l'APK signée depuis les releases GitHub de ce dépôt.
 
 ---
 
@@ -34,7 +34,7 @@ Prepared with the help of an AI and tested by myself.
 
 ## Origin
 
-- **MicroG RE Lite 8.6** is a trimmed Lite variant, prepared and published by **Lucas Soboul (AlbatrozX)**, based on **official MicroG RE 8.0.0**.
+- **MicroG RE Lite 8.7** is a trimmed Lite variant, prepared and published by **Lucas Soboul (AlbatrozX)**, based on **official MicroG RE 8.0.0**.
 - MicroG RE: Copyright 2026 Morphe — https://github.com/MorpheApp/MicroG-RE
 - Based on microG GmsCore: Copyright 2013-2025 microG Project Team — https://github.com/microg/GmsCore
 
@@ -50,4 +50,4 @@ The code is under the **Apache-2.0** licence: see [LICENSE](LICENSE), a copy of 
 
 ## Lite differences
 
-“Huawei” sign-in button removed, HMS Maps not compiled, invisible noicon arm64 variant, own signature different from the official Morphe certificate (an officially patched YouTube may say “not recommended”, no signature bypass), built-in updates downloading the signed APK from this repository's GitHub releases.
+“Huawei” sign-in button removed, HMS Maps not compiled, invisible noicon arm64 variant, own signature different from the official Morphe certificate (an officially patched YouTube may say “not recommended”, no signature bypass), companion app of Patch Manager Extended (former name: Morphe Manager Extended, alias kept inside the APK), licences and origin shown on the in-app “About” page, built-in updates downloading the signed APK from this repository's GitHub releases.
