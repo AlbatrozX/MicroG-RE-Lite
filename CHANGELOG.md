@@ -1,17 +1,5 @@
 # Français
 
-## 8.7 — 2026-12-27
-
-- Mise à jour automatique vers MicroG RE officielle v8.0.0, patchs Lite réappliqués et contrôles réussis.
-
-# English
-
-## 8.7 — 2026-12-27
-
-- Automatic update to official MicroG RE v8.0.0, Lite patches reapplied and checks passed.
-
-# Français
-
 ## [8.7] — 2026-12-27
 
 Version Lite basée sur MicroG RE officielle 8.0.0, application complémentaire de **Patch Manager Extended** (nouveau nom du Manager, par AlbatrozX).
@@ -19,6 +7,7 @@ Version Lite basée sur MicroG RE officielle 8.0.0, application complémentaire 
 - Licences et origine visibles dans l’application : la page « À propos de MicroG RE Lite — licences » liste désormais MicroG RE Lite par AlbatrozX (Apache-2.0, `libpot.so` fermé exclu), la base officielle MicroG RE, microG GmsCore et Patch Manager Extended, en plus des bibliothèques déjà listées. Le lien GitHub des réglages pointe vers le dépôt Lite AlbatrozX.
 - Déclaration add-on renommée : `COMPANION_FOR = patch-manager-extended`, avec l’ancien alias conservé dans l’APK (`COMPANION_FOR_ALIAS = morphe-manager-extended`) pour ne rien casser. Description Android et texte de mise à jour mis à jour en conséquence.
 - Le reste est inchangé : package `app.morphe.android.gms`, signature AlbatrozX stable, service invisible sans icône, une seule entrée « Configurer dans MicroG RE Lite », bouton Huawei retiré, HMS Maps non compilé, `libpot.so` fermé exclu, mise à jour intégrée signée depuis GitHub.
+- SHA-256 : `345a7e84d33841898c2e5171196cf31237c3aa841b66bf0a7617d591b2f7575e`
 
 Préparé avec l’aide d’une IA et testé par moi-même.
 
@@ -31,6 +20,7 @@ Lite version based on official MicroG RE 8.0.0, companion app of **Patch Manager
 - Licences and origin shown inside the app: the “About MicroG RE Lite — licences” page now lists MicroG RE Lite by AlbatrozX (Apache-2.0, closed `libpot.so` excluded), the official MicroG RE base, microG GmsCore and Patch Manager Extended, on top of the libraries already listed. The settings GitHub link now points to the AlbatrozX Lite repository.
 - Add-on declaration renamed: `COMPANION_FOR = patch-manager-extended`, with the legacy alias kept inside the APK (`COMPANION_FOR_ALIAS = morphe-manager-extended`) so nothing breaks. Android description and update text updated accordingly.
 - Everything else unchanged: `app.morphe.android.gms` package, stable AlbatrozX signature, invisible service with no icon, single “Configure in MicroG RE Lite” entry, Huawei button removed, HMS Maps not compiled, closed `libpot.so` excluded, built-in signed updates from GitHub.
+- SHA-256: `345a7e84d33841898c2e5171196cf31237c3aa841b66bf0a7617d591b2f7575e`
 
 Prepared with the help of an AI and tested by myself.
 
