@@ -235,6 +235,6 @@ MicroG RE Lite declares its companion-app role inside its APK: meta-data `com.al
 4. If YouTube says MicroG is not recommended and the screen confirms MicroG RE Lite installed from Extended, tap Ignore. Otherwise, uninstall nothing and return to Extended.
 5. Never disable Play Protect. If Android blocks a file as harmful, stop, delete it and download it again from AlbatrozX GitHub.
 
-Independent project, not affiliated with Morphe, microG, ReVanced, Google or YouTube. The Morphe name is descriptive of the base; a full rename remains AlbatrozX's decision to validate. Closed `libpot.so` and the Morphe PoToken API are absent from Lite: playback may buffer or stop, official MicroG remains the complete PoToken option. MicroG 8.0.0 base: microG 0.3.19 security fixes are not confirmed present, prefer up-to-date official MicroG for sensitive use.
+Independent project, not affiliated with Morphe, microG, ReVanced, Google or YouTube. The Morphe name is descriptive of the base; a full rename remains AlbatrozX's decision to validate. Closed `libpot.so` and the Morphe PoToken API are absent from Lite: playback may buffer or stop, official MicroG remains the complete PoToken option. MicroG 8.0.0 base: microG 8.0.0 security fixes are not confirmed present, prefer up-to-date official MicroG for sensitive use.
 
 AlbatrozX signing certificate (Manager and Lite): `9421d43c86a4497bdd3b3d9fe89dcee35f39b18195b31ea5ad16621e31c7af5e`.
