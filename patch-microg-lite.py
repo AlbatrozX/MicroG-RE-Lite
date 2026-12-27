@@ -186,6 +186,7 @@ patch(
                 "<br>Ta version : MicroG RE Lite {LITE_VERSION}, basée sur MicroG RE officielle v" + BuildConfig.VERSION_NAME +
                 "<br>Mettre à jour télécharge l'APK Lite signée depuis GitHub : les patchs Lite sont réappliqués " +
                 "sur la nouvelle base officielle, puis l'APK Lite signée s'installe par-dessus " +
+                "(application complémentaire de Patch Manager Extended, par AlbatrozX). " +
                 "(l'APK officiel seul ne peut pas mettre à jour Lite, signature différente).<br><br>" +
                 (u.releaseNotes?.let {{ renderReleaseNotes(it) }} ?: "")""",
 )
@@ -264,9 +265,9 @@ else:
 # - App-info: hide Ouvrir (INFO alias disabled + LauncherEntries never
 #   re-enables it), keep Configurer (APPLICATION_PREFERENCES), Désinstaller
 #   and Forcer l'arrêt are system buttons.
-# - Morphe Manager Extended association: if a sub-setting was opened from
-#   Morphe Manager Extended (DUO_RETURN extra), Back/top arrow on the entry
-#   destination returns straight to Morphe and closes Lite; deeper pages go
+# - Patch Manager Extended association: if a sub-setting was opened from
+#   Patch Manager Extended (DUO_RETURN extra, nom historique conservé), Back/top arrow on the entry
+#   destination returns straight to the Manager and closes Lite; deeper pages go
 #   back normally until the entry. Opened standalone, Lite stays autonomous.
 import re as _re2
 _prefs = root / "play-services-core/src/main/res/xml/preferences_app_settings.xml"
@@ -294,22 +295,22 @@ patch("play-services-core/src/main/kotlin/org/microg/gms/ui/LauncherEntries.kt",
       "if (isEnabled(context, INFO)) setEnabled(context, INFO, false) // Lite: Ouvrir stays hidden")
 _main = root / "play-services-core/src/main/java/org/microg/gms/ui/MainSettingsActivity.java"
 _ms = _main.read_text()
-if "morpheEntryDestinationId" not in _ms:
+if "managerEntryDestinationId" not in _ms:
     _ms = _ms.replace("import androidx.appcompat.widget.Toolbar;",
                       "import androidx.activity.OnBackPressedCallback;\nimport androidx.appcompat.widget.Toolbar;",1)
     _anchor = "    private AppBarConfiguration appBarConfiguration;"
     assert _anchor in _ms, "ancre MainSettingsActivity disparue (casse upstream)"
     _ms = _ms.replace(_anchor, _anchor + """
-    // Lite: opened from Morphe Manager Extended -> Back returns straight there.
-    private int morpheEntryDestinationId = 0;
-    private boolean morpheReturning = false;
-    private boolean morpheCallbackRegistered = false;
-    private boolean morpheReturnMode() {
+    // Lite: opened from Patch Manager Extended -> Back returns straight there.
+    private int managerEntryDestinationId = 0;
+    private boolean managerReturning = false;
+    private boolean managerCallbackRegistered = false;
+    private boolean managerReturnMode() {
         return getIntent().getBooleanExtra("com.albatrozx.morpheextendedduo.DUO_RETURN", false);
     }
-    private void returnToMorphe() {
-        if (morpheReturning) return;
-        morpheReturning = true;
+    private void returnToManager() {
+        if (managerReturning) return;
+        managerReturning = true;
         Intent launch = getPackageManager().getLaunchIntentForPackage("com.albatrozx.morpheextendedduo");
         if (launch != null) {
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
@@ -318,62 +319,63 @@ if "morpheEntryDestinationId" not in _ms:
         }
         finishAndRemoveTask();
     }
-    private void setupMorpheReturn() {
-        if (!morpheReturnMode()) return;
-        morpheReturning = false;
-        morpheEntryDestinationId = getNavController().getCurrentDestination() != null
+    private void setupManagerReturn() {
+        if (!managerReturnMode()) return;
+        managerReturning = false;
+        managerEntryDestinationId = getNavController().getCurrentDestination() != null
                 ? getNavController().getCurrentDestination().getId() : 0;
-        if (morpheEntryDestinationId == getNavController().getGraph().getStartDestinationId()) { returnToMorphe(); return; }
-        if (!morpheCallbackRegistered) {
-            morpheCallbackRegistered = true;
+        if (managerEntryDestinationId == getNavController().getGraph().getStartDestinationId()) { returnToManager(); return; }
+        if (!managerCallbackRegistered) {
+            managerCallbackRegistered = true;
             getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
-                @Override public void handleOnBackPressed() { handleMorpheBack(); }
+                @Override public void handleOnBackPressed() { handleManagerBack(); }
             });
             getNavController().addOnDestinationChangedListener((controller, destination, arguments) -> {
-                if (morpheReturnMode() && destination.getId() == controller.getGraph().getStartDestinationId()) {
-                    getWindow().getDecorView().post(this::returnToMorphe);
+                if (managerReturnMode() && destination.getId() == controller.getGraph().getStartDestinationId()) {
+                    getWindow().getDecorView().post(this::returnToManager);
                 }
             });
         }
     }
-    private boolean handleMorpheBack() {
-        if (!morpheReturnMode()) return false;
+    private boolean handleManagerBack() {
+        if (!managerReturnMode()) return false;
         NavController nav = getNavController();
         int current = nav.getCurrentDestination() != null ? nav.getCurrentDestination().getId() : 0;
-        if (current == morpheEntryDestinationId || current == nav.getGraph().getStartDestinationId()) {
-            returnToMorphe(); return true;
+        if (current == managerEntryDestinationId || current == nav.getGraph().getStartDestinationId()) {
+            returnToManager(); return true;
         }
-        if (!nav.navigateUp()) returnToMorphe();
+        if (!nav.navigateUp()) returnToManager();
         return true;
     }
 """,1)
     _a2 = "        showDialogIfNeeded();\n        LauncherEntries.sync(this);"
     assert _a2 in _ms, "ancre showDialogIfNeeded/LauncherEntries disparue (casse upstream)"
-    _ms = _ms.replace(_a2, _a2 + "\n        setupMorpheReturn();",1)
+    _ms = _ms.replace(_a2, _a2 + "\n        setupManagerReturn();",1)
     _old_up = """    public boolean onSupportNavigateUp() {
         return NavigationUI.navigateUp(getNavController(), appBarConfiguration) || super.onSupportNavigateUp();
     }"""
     assert _old_up in _ms, "ancre onSupportNavigateUp disparue (casse upstream)"
     _ms = _ms.replace(_old_up, """    public boolean onSupportNavigateUp() {
-        if (morpheReturnMode()) return handleMorpheBack();
+        if (managerReturnMode()) return handleManagerBack();
         return NavigationUI.navigateUp(getNavController(), appBarConfiguration) || super.onSupportNavigateUp();
     }""",1)
-    _main.write_text(_ms); print("Lite 8.5 Morphe return gateway added")
+    _main.write_text(_ms); print("Lite Manager return gateway added")
 print("Lite 8.5 patch done")
 
-# 10. Lite 8.6 : declaration add-on / application complementaire.
+# 10. Lite 8.6, renomme en 8.7 : declaration add-on / application complementaire.
 # Aucun flag Android officiel generique companion/add-on n'existe. Meilleur
 # choix informatif sans casser ni bloquer : meta-data custom dans un
 # namespace propre au projet (pas app.morphe.*) + android:description pour
 # l'humain. Purement declaratif : aucune permission, aucun comportement
-# systeme modifie, invisibilite conservee. Morphe Manager Extended lit
+# systeme modifie, invisibilite conservee. Patch Manager Extended lit
 # ROLE via GET_META_DATA ; la confiance reste package + certificat.
 _mf = root / manifest
 _mt = _mf.read_text()
 if "com.albatrozx.microg_re_lite.ROLE" not in _mt:
-    _meta = """        <!-- Lite: application complementaire (add-on) de Morphe Manager Extended, declaration informative -->
+    _meta = """        <!-- Lite: application complementaire (add-on) de Patch Manager Extended, declaration informative -->
         <meta-data android:name="com.albatrozx.microg_re_lite.ROLE" android:value="companion-gms-service" />
-        <meta-data android:name="com.albatrozx.microg_re_lite.COMPANION_FOR" android:value="morphe-manager-extended" />
+        <meta-data android:name="com.albatrozx.microg_re_lite.COMPANION_FOR" android:value="patch-manager-extended" />
+        <meta-data android:name="com.albatrozx.microg_re_lite.COMPANION_FOR_ALIAS" android:value="morphe-manager-extended" />
         <meta-data android:name="com.albatrozx.microg_re_lite.API_VERSION" android:value="1" />
 """
     assert "</application>" in _mt, "ancre </application> disparue (casse upstream)"
@@ -385,19 +387,69 @@ if "com.albatrozx.microg_re_lite.ROLE" not in _mt:
     if "android:description" not in _m.group(0):
         _tag = _m.group(0).replace("<application", '<application\n        android:description="@string/gms_app_description"', 1)
         _mt = _mt[:_m.start()] + _tag + _mt[_m.end():]
-    _mf.write_text(_mt); print("Lite 8.6 add-on meta-data + description")
+    _mf.write_text(_mt); print("Lite add-on meta-data Patch Manager Extended + ancien alias")
 patch(
     "play-services-core/src/main/res/values/strings.xml",
     '<string name="gms_app_name" translatable="false">MicroG RE Lite</string>',
-    '<string name="gms_app_name" translatable="false">MicroG RE Lite</string>\n    <string name="gms_app_description" translatable="false">Application complémentaire (add-on) de Morphe Manager Extended : service MicroG RE Lite invisible, géré depuis Morphe Manager Extended.</string>',
+    '<string name="gms_app_name" translatable="false">MicroG RE Lite</string>\n    <string name="gms_app_description" translatable="false">Application complémentaire (add-on) de Patch Manager Extended : service MicroG RE Lite invisible, géré depuis Patch Manager Extended.</string>',
 )
-print("Lite 8.6 patch done")
+print("Lite add-on patch done")
+
+# 11. Lite 8.7 : licences et origine visibles dans l'application.
+# La page A propos listait les bibliotheques sans dire ce qu'est Lite, qui
+# la publie, ni que libpot.so ferme est exclu. On ajoute ces entrees en
+# tete de la meme liste existante (aucun ecran nouveau, aucun poids
+# sensible), on renomme le titre A propos en Lite, et le lien GitHub des
+# reglages pointe vers le depot Lite AlbatrozX au lieu du depot officiel.
+_about = "play-services-core/src/main/java/org/microg/gms/ui/AboutFragment.java"
+patch(
+    _about,
+    "    protected void collectLibraries(List<AbstractAboutFragment.Library> libraries) {\n",
+    "    protected void collectLibraries(List<AbstractAboutFragment.Library> libraries) {\n"
+    + f'        libraries.add(new AbstractAboutFragment.Library("com.albatrozx.microg_re_lite", "MicroG RE Lite {LITE_VERSION} — AlbatrozX", "Apache License 2.0 — application complémentaire de Patch Manager Extended ; libpot.so fermé exclu"));\n'
+    + '        libraries.add(new AbstractAboutFragment.Library("app.morphe.android.gms", "MicroG RE (base officielle)", "Apache License 2.0, Morphe"));\n'
+    + '        libraries.add(new AbstractAboutFragment.Library("org.microg.gms", "microG GmsCore", "Apache License 2.0, microG Project Team"));\n'
+    + '        libraries.add(new AbstractAboutFragment.Library("com.albatrozx.patch_manager_extended", "Patch Manager Extended — AlbatrozX", "Application principale (ancien nom : Morphe Manager Extended)"));\n',
+)
+patch(
+    "play-services-core/src/main/res/values/strings.xml",
+    '<string name="pref_about_title">About MicroG RE</string>',
+    '<string name="pref_about_title">About MicroG RE Lite — licences</string>',
+)
+patch(
+    "play-services-core/src/main/res/values-fr-rFR/strings.xml",
+    '<string name="pref_about_title">À propos de MicroG RE</string>',
+    '<string name="pref_about_title">À propos de MicroG RE Lite — licences</string>',
+)
+patch(
+    "play-services-core/src/main/res/values/strings.xml",
+    '<string name="pref_about_summary" translatable="false">Version information and used libraries</string>',
+    '<string name="pref_about_summary" translatable="false">Licences, origine et bibliothèques utilisées (AlbatrozX)</string>',
+)
+patch(
+    "play-services-core/src/main/kotlin/org/microg/gms/ui/SettingsFragment.kt",
+    'private const val PREF_GITHUB_URL = "https://github.com/MorpheApp/MicroG-RE"',
+    'private const val PREF_GITHUB_URL = "https://github.com/AlbatrozX/MicroG-RE-Lite" // Lite: depot AlbatrozX',
+)
+patch(
+    "play-services-core/src/main/res/values/strings.xml",
+    '<string name="pref_github_summary">Source code repository</string>',
+    '<string name="pref_github_summary">MicroG RE Lite source code (AlbatrozX)</string>',
+)
+patch(
+    "play-services-core/src/main/res/values-fr-rFR/strings.xml",
+    '<string name="pref_github_summary">Dépôt du code source</string>',
+    '<string name="pref_github_summary">Code source MicroG RE Lite (AlbatrozX)</string>',
+)
+print("Lite 8.7 licences in-app patch done")
 
 require("add-on meta-data complete",
         all(s in (root / manifest).read_text() for s in (
             "com.albatrozx.microg_re_lite.ROLE",
             "com.albatrozx.microg_re_lite.COMPANION_FOR",
-            "com.albatrozx.microg_re_lite.API_VERSION", "gms_app_description")))
+            "com.albatrozx.microg_re_lite.API_VERSION", "patch-manager-extended",
+            "com.albatrozx.microg_re_lite.COMPANION_FOR_ALIAS", "morphe-manager-extended",
+            "gms_app_description")))
 require("no libpot.so left", not list(root.glob("**/libpot.so")))
 if FAILURES:
     print(f"ERREUR : {len(FAILURES)} patch(s) Lite en échec, publication interdite : {FAILURES}", file=sys.stderr)
