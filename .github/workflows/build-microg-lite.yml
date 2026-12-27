@@ -168,7 +168,8 @@ jobs:
           MicroG RE Lite $LITE_VERSION, basée sur MicroG RE officielle v$BASE.
 
           - Bouton Huawei retiré, HMS Maps non compilé.
-          - Service invisible, sans icône, arm64.
+          - Service invisible, sans icône, arm64, application complémentaire de Patch Manager Extended (par AlbatrozX ; ancien alias morphe-manager-extended conservé dans l’APK).
+          - Licences et origine visibles dans la page « À propos » de l’application (Apache-2.0, libpot.so fermé exclu).
           - Mise à jour intégrée : télécharge l'APK Lite signée depuis GitHub et l'installe par-dessus.
           - \`libpot.so\` fermé et API PoToken Morphe retirés, non redistribuables par un fork.
           - Signature différente de l'officiel Morphe : les applications patchées officielles peuvent dire MicroG non recommandé.
@@ -181,7 +182,8 @@ jobs:
           MicroG RE Lite $LITE_VERSION, based on official MicroG RE v$BASE.
 
           - Huawei button removed, HMS Maps not compiled.
-          - Invisible service, no icon, arm64.
+          - Invisible service, no icon, arm64, companion app of Patch Manager Extended (by AlbatrozX; legacy morphe-manager-extended alias kept inside the APK).
+          - Licences and origin shown on the in-app “About” page (Apache-2.0, closed libpot.so excluded).
           - Built-in updater: downloads the signed Lite APK from GitHub and installs it over the previous version.
           - Closed \`libpot.so\` and Morphe PoToken API removed, not redistributable by a fork.
           - Signature differs from official Morphe: officially patched apps may report MicroG as not recommended.
