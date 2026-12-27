@@ -413,12 +413,12 @@ patch(
 )
 patch(
     "play-services-core/src/main/res/values/strings.xml",
-    '<string name="pref_about_title">About MicroG RE</string>',
+    '<string name="pref_about_title">About MicroG</string>',
     '<string name="pref_about_title">About MicroG RE Lite — licences</string>',
 )
 patch(
     "play-services-core/src/main/res/values-fr-rFR/strings.xml",
-    '<string name="pref_about_title">À propos de MicroG RE</string>',
+    '<string name="pref_about_title">À propos de MicroG</string>',
     '<string name="pref_about_title">À propos de MicroG RE Lite — licences</string>',
 )
 patch(
