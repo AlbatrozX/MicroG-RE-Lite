@@ -1,5 +1,17 @@
 # Français
 
+## 8.8 — 2026-12-28
+
+- Mise à jour automatique vers MicroG RE officielle v8.0.1, patchs Lite réappliqués et contrôles réussis.
+
+# English
+
+## 8.8 — 2026-12-28
+
+- Automatic update to official MicroG RE v8.0.1, Lite patches reapplied and checks passed.
+
+# Français
+
 ## [8.7] — 2026-12-27
 
 Version Lite basée sur MicroG RE officielle 8.0.0, application complémentaire de **Patch Manager Extended** (nouveau nom du Manager, par AlbatrozX).

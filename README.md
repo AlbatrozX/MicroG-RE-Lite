@@ -16,7 +16,7 @@
   <a href="https://github.com/AlbatrozX/MicroG-RE-Lite"><img src="https://img.shields.io/badge/Code%20source-21262d?style=for-the-badge" alt="Code source" /></a>
 </p>
 
-**[⬇ Télécharger MicroG RE Lite 8.7 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Code source](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Page vitrine](https://albatrozx.github.io/MicroG-RE-Lite/) · [Sécurité](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
+**[⬇ Télécharger MicroG RE Lite 8.8 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Code source](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Page vitrine](https://albatrozx.github.io/MicroG-RE-Lite/) · [Sécurité](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contribuer](CONTRIBUTING.md)
 
 🇫🇷 FR — Français · [🌐 EN — English](#english)
 
@@ -33,7 +33,7 @@ Préparé avec l'aide d'une IA et testé par moi-même.
 
 ## Ce que change la version Lite
 
-| | MicroG RE officielle 8.0.0 | MicroG RE Lite 8.7 |
+| | MicroG RE officielle 8.0.0 | MicroG RE Lite 8.8 |
 |---|---|---|
 | Base | MorpheApp/MicroG-RE 8.0.0 | Même base, allégée |
 | Bouton « Huawei » de connexion | Présent | **Retiré** |
@@ -116,7 +116,7 @@ MicroG RE Lite déclare son rôle d'application complémentaire dans son APK : m
 4. Si YouTube dit que MicroG n'est pas recommandé et que l'écran confirme bien MicroG RE Lite installé depuis Extended, appuie sur « Ignorer ». Sinon, ne désinstalle rien et reviens dans Extended.
 5. Ne désactive jamais Play Protect. Si Android bloque un fichier comme nuisible, arrête-toi, supprime-le et retélécharge-le depuis GitHub AlbatrozX.
 
-Projet indépendant, non affilié à Morphe, microG, ReVanced, Google ou YouTube. Le nom Morphe reste utilisé de façon descriptive pour indiquer la base ; un renommage complet reste une décision d'AlbatrozX à valider. `libpot.so` et l'API PoToken Morphe sont fermés et absents de Lite : la lecture peut bufferiser ou s'arrêter, le MicroG officiel reste l'option PoToken complète. Base MicroG 8.0.0 : présence des correctifs de sécurité microG 0.3.19 non confirmée, préfère l'officiel à jour pour un usage sensible.
+Projet indépendant, non affilié à Morphe, microG, ReVanced, Google ou YouTube. Le nom Morphe reste utilisé de façon descriptive pour indiquer la base ; un renommage complet reste une décision d'AlbatrozX à valider. `libpot.so` et l'API PoToken Morphe sont fermés et absents de Lite : la lecture peut bufferiser ou s'arrêter, le MicroG officiel reste l'option PoToken complète. Base MicroG 8.0.1 : présence des correctifs de sécurité microG 0.3.19 non confirmée, préfère l'officiel à jour pour un usage sensible.
 
 Certificat de signature AlbatrozX (Manager et Lite) : `9421d43c86a4497bdd3b3d9fe89dcee35f39b18195b31ea5ad16621e31c7af5e`.
 
@@ -138,7 +138,7 @@ Certificat de signature AlbatrozX (Manager et Lite) : `9421d43c86a4497bdd3b3d9fe
   <a href="https://github.com/AlbatrozX/MicroG-RE-Lite"><img src="https://img.shields.io/badge/Source%20code-21262d?style=for-the-badge" alt="Source code" /></a>
 </p>
 
-**[⬇ Download MicroG RE Lite 8.7 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Source code](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Showcase page](https://albatrozx.github.io/MicroG-RE-Lite/) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
+**[⬇ Download MicroG RE Lite 8.8 (APK)](https://github.com/AlbatrozX/MicroG-RE-Lite/releases/latest)** · [Source code](https://github.com/AlbatrozX/MicroG-RE-Lite) · [Showcase page](https://albatrozx.github.io/MicroG-RE-Lite/) · [Security](SECURITY.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 [🇫🇷 FR — Français](#français) · 🌐 EN — English
 
@@ -155,7 +155,7 @@ Prepared with the help of an AI and tested by myself.
 
 ## What the Lite version changes
 
-| | Official MicroG RE 8.0.0 | MicroG RE Lite 8.7 |
+| | Official MicroG RE 8.0.0 | MicroG RE Lite 8.8 |
 |---|---|---|
 | Base | MorpheApp/MicroG-RE 8.0.0 | Same base, trimmed |
 | “Huawei” sign-in button | Present | **Removed** |
@@ -235,6 +235,6 @@ MicroG RE Lite declares its companion-app role inside its APK: meta-data `com.al
 4. If YouTube says MicroG is not recommended and the screen confirms MicroG RE Lite installed from Extended, tap Ignore. Otherwise, uninstall nothing and return to Extended.
 5. Never disable Play Protect. If Android blocks a file as harmful, stop, delete it and download it again from AlbatrozX GitHub.
 
-Independent project, not affiliated with Morphe, microG, ReVanced, Google or YouTube. The Morphe name is descriptive of the base; a full rename remains AlbatrozX's decision to validate. Closed `libpot.so` and the Morphe PoToken API are absent from Lite: playback may buffer or stop, official MicroG remains the complete PoToken option. MicroG 8.0.0 base: microG 8.0.0 security fixes are not confirmed present, prefer up-to-date official MicroG for sensitive use.
+Independent project, not affiliated with Morphe, microG, ReVanced, Google or YouTube. The Morphe name is descriptive of the base; a full rename remains AlbatrozX's decision to validate. Closed `libpot.so` and the Morphe PoToken API are absent from Lite: playback may buffer or stop, official MicroG remains the complete PoToken option. MicroG 8.0.0 base: microG 8.0.1 security fixes are not confirmed present, prefer up-to-date official MicroG for sensitive use.
 
 AlbatrozX signing certificate (Manager and Lite): `9421d43c86a4497bdd3b3d9fe89dcee35f39b18195b31ea5ad16621e31c7af5e`.
