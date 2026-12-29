@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Simulations de décision du bot
         run: python3 -m unittest discover -s tests -v
       - name: Patchs Lite sur la dernière base officielle stable
