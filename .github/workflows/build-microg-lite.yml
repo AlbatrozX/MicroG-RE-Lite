@@ -1,4 +1,6 @@
 name: Build MicroG RE Lite
+# Hebdomadaire : chaque samedi à midi (Europe/Paris, lancé par Muse) ou à la main.
+# Weekly: every Saturday at noon (Europe/Paris, launched by Muse) or manually.
 on:
   workflow_dispatch:
     inputs:
@@ -6,11 +8,6 @@ on:
         description: "Version Lite forcée (vide = automatique, sans rebuild si déjà publiée)"
         required: false
         type: string
-  schedule:
-    # Quotidien : si une nouvelle MicroG RE officielle stable existe, les
-    # patchs Lite sont réappliqués, signés et publiés automatiquement.
-    # Base inchangée : aucun rebuild, aucun asset remplacé.
-    - cron: "17 5 * * *"
   push:
     branches: [main]
     paths:
