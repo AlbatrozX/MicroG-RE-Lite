@@ -61,7 +61,7 @@ jobs:
         env:
           UPSTREAM_TAG: ${{ needs.prepare.outputs.upstream }}
         run: git clone --depth 1 --filter=blob:none --branch "$UPSTREAM_TAG" https://github.com/MorpheApp/MicroG-RE.git upstream
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
